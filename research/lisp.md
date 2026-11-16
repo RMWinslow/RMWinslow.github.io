@@ -352,17 +352,6 @@ Okay, so if we make it too easy to build and learn, then we can get stuck in a w
 What do we do about it?
 
 
-
-
-
-
-
-
-
-You can make AI worse,
-but AI makes all of our options better,
-so that's perhaps short-sighted.
-
 You could mandate or subsidize shared standards.
 It's something governments often do.
 
@@ -449,6 +438,38 @@ https://clojure.org/news/2012/02/17/clojure-governance
 <!-- 
 TODO: Fold in lit review. Especially contrast with Acemoglu.
 + Standalone 
+-->
+
+
+One final option to avoid the Lisp Curse
+would be to just make AI worse, 
+but AI makes all of our options better,
+so that's perhaps short-sighted.
+A closely related paper is "*AI, Human Cognition, and Knowledge Collapse*"
+by Acemoglu, Kong, and Ozdaglar (2026).
+In their model, individual learning effort helps build general knowledge,
+and agentic AI recommendations can lead to the collapse of shared knowledge
+by crowding out individual effort.
+The policy solution in their model is ~~Butlerian Jihad~~
+temporary suppression of AI technology followed by a cap on precision. 
+They suggest avoiding the perils of knowledge collapse by making the technology *worse*.
+
+But I think this is the wrong way to think about AI.
+I'm optimistic that AI can enable both individuals and shared systems to grow in capability.
+I don't think there's a technical issue where AI use necessarily shuts down learning.
+I think the risk is that AI is so powerful
+that what were technical issues can become social issues.
+And that's the Lisp curse.
+
+<!-- TODO: Improved contrast. Improve wording.
+
+Here's what I said in the MVEA presentation:
+
+'''
+So there's some related work. Acemoglu also has a paper about individual knowledge versus shared knowledge, but he comes at it from an entirely different perspective, and his recommendation is, wait, we've got to shut the AI down.
+
+It's like, I don't think it is a technical issue. I think what it is is that AI is so powerful that what were technical issues become social issues.
+'''
 -->
 
 
