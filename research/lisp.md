@@ -346,8 +346,109 @@ but rather by social ones.
 
 
 
+## Policy Implications
+
+Okay, so if we make it too easy to build and learn, then we can get stuck in a worse equilibrium.
+What do we do about it?
 
 
 
+
+
+
+
+
+
+You can make AI worse,
+but AI makes all of our options better,
+so that's perhaps short-sighted.
+
+You could mandate or subsidize shared standards.
+It's something governments often do.
+
+You could tax bespoke systems.
+That's impractical and hard to monitor.
+You could instead try gatekeeping by making it just harder or shameful to do things yourself.
+
+Maybe we could abolish data privacy laws
+and make it so whenever you use AI,
+it feeds the data back to the lab
+so they can build their own shared systems and capture all the residual.
+Maybe. It's a bit dystopian, but it could be efficient.
+
+Or we could dodge the adoption threshold by saying that we *do* have some commitment mechanism.
+A shared specialist system can have a negative spot price
+because the users are giving up the value of implementing things themselves 
+and learning from the experience.
+There's a genuine cost to making yourself dependent on a third-party in that way.
+But if the specialist can commit to a permanent low price,
+then users can be more confident about making themselves dependent on that shared system.
+One example of this solution in use 
+is software released under a "copyleft" license,
+in which the the creator relinquishes the right to prevent others from sharing and using the software.
+
+Another way to avoid the Lisp curse is to relax our assumption
+that an individual user has the same rate of use cases as anyone else.
+A large user's own cases can build expertise well in excess of what the typical user can develop.
+If this difference in expertise becomes large enough,
+then it may be attractive to others to switch to that well-developed system.
+Higher capability supports a high spot price, and a shared specialist system can arise by simply being useful to one particular outstanding user.[^aws]
+
+[^aws]: Consider Amazon Web Services as an example. 
+
+<!-- 
+TODO: Work on phrasing.
+Improve segue to example.
+Perhaps expand on AWS example.
+
+The system can mature through its creator's own use 
+before it needs to attract anyone else. 
+
+Idk.
+-->
+
+
+<!-- 
+TODO: Put this in mathematical terms.
+EG in terms of a large user with case arrival rate L
+
+$$
+z_L^*=b+\frac{L\Delta^2}{2\delta}.
+$$
+-->
+
+
+
+
+<!-- Todo: citation for the development of Clojure and AWS. More details on how Clojure is used?-->
+
+
+
+And in fact, Lisp itself doesn't really suffer from the curse.
+A dialect of Lisp called Clojure has seen fairly wide use in a number of industries in the years since "The Lisp Curse" was written,
+and is the de-facto "standard" way to write Lisp, so the lore goes.
+The curse has been overcome, 
+and in the case of Clojure, we can see the application of some of the potential solutions above.
+Rich Hickey, its "benevolent dictator for life," spent two years on sabbatical developing Clojure
+to the point where it was not just good enough,
+but so good that it made more sense to learn how to use Clojure
+than to spin up your own bespoke little tools.
+And in building Clojure, Hickey himself relied on shared systems,
+with the language built on top of something called the Java Virtual Machine,
+which allows programs to operate across many different environments.
+
+<!--
+TODO: Mention also the copyleft commitment mechanism.
+
+> Rich proposed a Clojure Contributor Agreement as a means to protect Clojure’s future. The motivation for the CA was to make sure Clojure would always be open-source but never trapped by a particular license. The Clojure CA is a covenant between the contributor and Rich Hickey: the contributor assigns joint ownership of his contributions to Rich. In return, Rich promises that Clojure will always be available under an open-source license approved by the FSF or the OSI.
+
+https://clojure.org/news/2012/02/17/clojure-governance 
+-->
+
+
+<!-- 
+TODO: Fold in lit review. Especially contrast with Acemoglu.
++ Standalone 
+-->
 
 
