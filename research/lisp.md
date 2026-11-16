@@ -282,5 +282,72 @@ But when the fixed cost is below this threshold,
 the specialist would actually have to pay other people
 for the privilege of doing their work and learning from the resulting failures.
 
+### Three Regimes And the Effect of AI
+
+
+
+
+
+
+With two thresholds, we have three potential regimes.
+
+If $F < F_{\mathrm{eff}}$, then separate bespoke protocols are efficient.
+Everyone can and *should* just do things themselves.
+
+If the fixed cost is high enough, if $$F \geq \max\{F_{\mathrm{eff}},F_{\mathrm{adopt}}\}$$,
+then shared protocols are efficient and can easily arise spontaneously.
+
+But if the fixed cost lies between these two thresholds, if $$F_{\mathrm{eff}} \leq F < F_{\mathrm{adopt}}$$,
+then a shared protocol is efficient but cannot be created with non-negative spot prices.
+We want to defer to a specialist,
+but it's hard to build that shared system from scratch.
+
+AI technology can move us between these regimes in three different ways.
+
+Firstly, it can lower the fixed cost, $F$.
+AI can make the implementation of a new protocol based on explicit baseline knowledge much, much cheaper,
+potentially moving us between regimes.
+
+Secondly, it can decrease real service cost, $c$,
+easing the frictions of using a shared specialist.
+This lowers the value of the efficient threshold, $F_{\mathrm{eff}}$.
+This won't make us worse off,
+but could mean that the gains to the new technology are limited by a standard coordination problem.
+
+Thirdly, AI technology could accelerate learning by expanding the learning window $\Delta$.
+When $\Delta$ increases, the efficient threshold falls and the adoption threshold rises.
+The gap between these thresholds is where we find the proverbial Lisp curse.
+
+![2D diagram illustrating the three regimes with construction cost, F, on the horizontal axis and the learning window delta on the vertical axis.](img/lisp-three-regimes.png)
+
+Note that none of these technological changes make any of our options *worse*.
+Cheaper implementation 
+and faster learning
+enhance the value we get from *either* a shared specialist or from individual bespoke solutions.
+
+
+
+
+
+![Graph illustrating the Lisp curse with two curves. One represents the value of deferring to a shared specialist; the other represents the value of a bespoke individual learning system. Both curves are increasing in the learning window, capital delta. A bold path overlaid on the curves illustrates the spot transaction equilibrium. As delta increases, the value of the shared system first overtakes that of the bespoke systems, and the spot transaction equilibrium switches to a shared system. But at very high learning rates, people switch back to bespoke systems, even though the shared system is far more efficient.](img/lisp-welfare-learning.png)
+
+
+As the learning rate increases, the potential gains from defering to a specialist rise,
+of the specialist rises faster and 
+people may spontanesouly switch from bespoke protocols to using the shared specialist system.
+
+But then, as learning becomes very easy,
+the Lisp Curse takes hold.
+The potential gains from building up a specialist are larger than ever,
+but individuals build up their own "good enough" bespoke systems instead.
+
+Hence if the technology of learning is *too* good, output becomes limited not by technical constraints, 
+but rather by social ones.
+
+
+
+
+
+
 
 
