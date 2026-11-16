@@ -60,11 +60,10 @@ Could it become so easy to do things *good enough* on our own that we don't end 
 
 The starting point is that we've got to assume AI can learn things. It can expand. It can automate knowledge tasks. 
 But at the same time, I don't just want to say, well, it's going to instantly be able to do things. 
-So here's a simple model of learning by doing and failing.[^fuchs2015] 
+So here's a simple model of learning by doing and failing. 
 I think this is how people learn, 
 and I think this is how systems learn as well.
 
-[^fuchs2015]: There are many papers on learning by doing, but the primary inspiration for the model in this essay is actually [Fuchs, Garicano, and Rayo (2015), *Optimal Contracting and the Organization of Knowledge*](https://doi.org/10.1093/restud/rdu043). 
 
 A protocol has capability $z$,
 and tasks have difficulty $x$, drawn uniformly from $[0,1]$.
@@ -138,5 +137,150 @@ F \geq F_{\mathrm{eff}} \equiv \frac{c}{r}-\frac{N\Delta^2}{2r(r+\delta)},
 $$
 
 This happens when the cost $F$ of building a new system with baseline capability 
-is greater than or equal to $F_{eff}$, 
+is greater than or equal to $F_{\mathrm{eff}}$, 
 which I call the efficient threshold.
+<!-- The discount rate is $r$ in the above equation. -->
+
+
+
+
+<details markdown="block">
+<summary> Click to expand the derivation.</summary>
+
+If a protocol starts at capability $z=b$ 
+at $t=0$,
+and has case arrival rate \(n\), 
+then its capability grows according to:
+
+$$
+z(t)=b+\frac{n\Delta^2}{2\delta}(1-e^{-\delta t}).
+$$
+
+If the discount rate is $r$, then 
+discounted output per user is therefore:
+
+$$
+\int_0^\infty e^{-rt}z(t)\,dt
+=\frac br+\frac{n\Delta^2}{2r(r+\delta)}.
+$$
+
+If $N$ individuals each pay fixed cost $F$,
+and receive cases at rate $1$, 
+then discounted welfare is
+
+$$
+W_{\mathrm{private}}
+=\frac{Nb}{r}+\frac{N\Delta^2}{2r(r+\delta)}-NF.
+$$
+
+
+If a single specialist serves the other $(N-1)$ users, 
+in addition to themselves, 
+then the fixed cost is only paid once,
+and the specialist can build up a stronger capability,
+but serving the other $(N-1)$
+incurs real cost $c$ for each of them:
+
+$$
+W_{\mathrm{shared}}
+=\frac{Nb}{r}+\frac{N^2\Delta^2}{2r(r+\delta)}
+-F-\frac{(N-1)c}{r}.
+$$
+
+Subtract:
+
+<!-- $$
+W_{\mathrm{shared}}-W_{\mathrm{private}}
+=(N-1)\left[
+\underbrace{F}_{\text{saved construction}}
++\underbrace{\frac{N\Delta^2}{2r(r+\delta)}}_{\text{better learning}}
+-\underbrace{\frac cr}_{\text{service cost}}
+\right].
+$$ -->
+
+$$
+W_{\mathrm{shared}}-W_{\mathrm{private}}
+=(N-1)\left[
+F+\frac{N\Delta^2}{2r(r+\delta)}-\frac{c}{r}
+\right].
+$$
+
+For \(N>1\), sharing is more efficient when the rightmost term in square brackets is non-negative, and this occurs when
+
+$$
+\boxed{
+F\geq 
+\frac cr-\frac{N\Delta^2}{2r(r+\delta)}
+}
+$$
+
+</details>
+
+
+
+
+
+### When do we adopt a shared system?
+
+
+
+
+The next question is when can we build one of these shared systems?
+If we can always just implement the efficient allocation,
+then a technology which makes it easier to build things won't do us any harm.
+So instead, I'm going to take a leaf out of Fuchs, Garicano, and Rayo (2015)[^fuchs2015]
+and ask which shared systems can be supported by non-negative spot pricing.
+
+
+[^fuchs2015]: There are many papers on learning by doing, but the primary inspiration for the model in this essay is actually [Fuchs, Garicano, and Rayo (2015), *Optimal Contracting and the Organization of Knowledge*](https://doi.org/10.1093/restud/rdu043). In their model, capability level $z$ is exogenous and fixed, and you can dispatch a task to the expert *after* failing it yourself. But their approach of limiting the price structure for knowledge services gave me a tractable handle by which to introduce the Lisp Curse into my model.
+
+Let $V_{\mathrm{build}}$ be the present discounted value of building your own system from scratch.
+
+$$
+V_{\mathrm{build}}
+=\int_0^\infty e^{-rt}\left[b+\frac{\Delta^2}{2\delta}(1-e^{-\delta t})\right]dt-F.
+$$
+
+$$
+V_{\mathrm{build}}
+=\frac{b}{r}+\frac{\Delta^2}{2r(r+\delta)}-F.
+$$
+
+If you haven't built your own system yet,
+the maximum you're willing to pay for a specialist with quality $z_S$ is:
+
+$$
+p=z_S-rV_{\mathrm{build}}.
+$$
+
+The maximum you're willing to pay to defer to the specialist
+is the quality they give you minus the discounted value of building your own system.
+That's the price that makes you indifferent, as you're delaying your own knowledge acquisition.
+
+For a brand new specialist:
+
+$$
+p_0=b-rV_{\mathrm{build}}
+=rF-\frac{\Delta^2}{2(r+\delta)}.
+$$
+
+Suppose the specialist can offer services for free
+but cannot pay users or commit to future prices, then:
+
+$$
+p_0\ge0\quad\Longleftrightarrow\quad
+F\ge F_{\mathrm{adopt}}\equiv\frac{\Delta^2}{2r(r+\delta)}.
+$$
+
+<!-- TODO: The above prose should be improved by borrowing from what I said at the MVEA presentation. -->
+
+If the fixed cost is above $F_{\mathrm{adopt}}$, the adoption threshold,
+then we get spontaneous adoption of a shared system,
+even when the specialist isn't actually better than anyone else yet.
+
+But when the fixed cost is below this threshold,
+the specialist would actually have to pay other people
+for the privilege of doing their work and learning from the resulting failures.
+
+
+
