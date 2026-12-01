@@ -16,11 +16,13 @@ const BEACOM_SUBJECTS = [
 ].join(",");
 const BEACOM_BUILDING = "UB";
 const MAX_SECTIONS = 500;
+const MAX_PAGE_OFFSET = 50000;
 const MAX_INSTRUCTOR_MATCHES = 500;
 const MAX_INSTRUCTOR_NAME_LENGTH = 100;
 const CACHE_SECONDS = 15 * 60;
-const CACHE_VERSION = "v3";
+const CACHE_VERSION = "v4";
 const TERM_PATTERN = /^\d{6}$/;
+const OFFSET_PATTERN = /^\d+$/;
 
 const ALLOWED_ORIGINS = new Set([
   "https://rmwinslow.github.io",
@@ -28,7 +30,9 @@ const ALLOWED_ORIGINS = new Set([
   "http://127.0.0.1:8000",
   "http://localhost:8000",
   "http://127.0.0.1:8765",
-  "http://localhost:8765"
+  "http://localhost:8765",
+  "http://127.0.0.1:63201",
+  "http://localhost:63201"
 ]);
 
 function requestOrigin(request) {
@@ -189,12 +193,12 @@ async function parseSectionPayload(response) {
   return payload;
 }
 
-async function fetchSections(term, cookieJar, filters = {}) {
+async function fetchSections(term, cookieJar, filters = {}, pageOffset = 0) {
   const parameters = new URLSearchParams({
     txt_term: term,
     txt_campus: "U",
     ...filters,
-    pageOffset: "0",
+    pageOffset: String(pageOffset),
     pageMaxSize: String(MAX_SECTIONS),
     sortColumn: "subjectDescription",
     sortDirection: "asc"
@@ -204,6 +208,93 @@ async function fetchSections(term, cookieJar, filters = {}) {
     cookieJar
   );
   return parseSectionPayload(response);
+}
+
+const MEETING_TIME_FIELDS = [
+  "monday",
+  "tuesday",
+  "wednesday",
+  "thursday",
+  "friday",
+  "saturday",
+  "sunday",
+  "beginTime",
+  "endTime",
+  "startDate",
+  "endDate",
+  "building",
+  "buildingDescription",
+  "room"
+];
+
+function trimSection(section) {
+  const faculty = (Array.isArray(section.faculty) ? section.faculty : []).map((member) => {
+    const entry = {};
+    if (member.displayName) {
+      entry.displayName = member.displayName;
+    }
+    if (member.emailAddress) {
+      entry.emailAddress = member.emailAddress;
+    }
+    if (member.primaryIndicator) {
+      entry.primaryIndicator = true;
+    }
+    return entry;
+  });
+
+  const meetingsFaculty = (Array.isArray(section.meetingsFaculty) ? section.meetingsFaculty : [])
+    .map((record) => {
+      const source = record && record.meetingTime ? record.meetingTime : null;
+      if (!source) {
+        return null;
+      }
+      const meetingTime = {};
+      for (const field of MEETING_TIME_FIELDS) {
+        const value = source[field];
+        if (value !== null && value !== undefined && value !== false && value !== "") {
+          meetingTime[field] = value;
+        }
+      }
+      return Object.keys(meetingTime).length ? { meetingTime } : null;
+    })
+    .filter(Boolean);
+
+  const trimmed = {
+    term: section.term || "",
+    termDesc: section.termDesc || "",
+    courseReferenceNumber: section.courseReferenceNumber || "",
+    subject: section.subject || "",
+    subjectDescription: section.subjectDescription || "",
+    courseNumber: section.courseNumber || "",
+    courseDisplay: section.courseDisplay || "",
+    sequenceNumber: section.sequenceNumber || "",
+    courseTitle: section.courseTitle || "",
+    scheduleTypeDescription: section.scheduleTypeDescription || "",
+    instructionalMethodDescription: section.instructionalMethodDescription || "",
+    faculty,
+    meetingsFaculty
+  };
+
+  if (section.creditHours !== null && section.creditHours !== undefined) {
+    trimmed.creditHours = section.creditHours;
+  }
+  if (section.creditHourLow !== null && section.creditHourLow !== undefined) {
+    trimmed.creditHourLow = section.creditHourLow;
+  }
+  if (section.creditHourHigh !== null && section.creditHourHigh !== undefined) {
+    trimmed.creditHourHigh = section.creditHourHigh;
+  }
+  if (section.enrollment !== null && section.enrollment !== undefined) {
+    trimmed.enrollment = section.enrollment;
+  }
+  if (section.maximumEnrollment !== null && section.maximumEnrollment !== undefined) {
+    trimmed.maximumEnrollment = section.maximumEnrollment;
+  }
+  if (section.partOfTerm) {
+    trimmed.partOfTerm = section.partOfTerm;
+  }
+
+  return trimmed;
 }
 
 function instructorIdsFromSections(payload) {
@@ -340,6 +431,34 @@ async function semesterResponse(request, term, context) {
   return response;
 }
 
+async function usdPageResponse(request, term, offset, context) {
+  const cache = caches.default;
+  const key = cacheKey(request, "usd", { term, offset: String(offset) });
+  const cached = await cache.match(key);
+  if (cached) {
+    return cached;
+  }
+
+  const cookieJar = new Map();
+  await beginBannerSession(cookieJar);
+  await selectTerm(term, cookieJar);
+
+  const pagePayload = await fetchSections(term, cookieJar, {}, offset);
+  const totalCount = Number(pagePayload.totalCount) || 0;
+  const trimmedData = pagePayload.data.map(trimSection);
+
+  const response = cacheableJsonResponse({
+    success: true,
+    term,
+    totalCount,
+    pageOffset: offset,
+    pageMaxSize: MAX_SECTIONS,
+    data: trimmedData
+  });
+  context.waitUntil(cache.put(key, response.clone()));
+  return response;
+}
+
 async function instructorResponse(request, term, name, context) {
   const cache = caches.default;
   const key = cacheKey(request, "instructor", {
@@ -420,6 +539,37 @@ export default {
         return addBrowserHeaders(await termsResponse(request, context), origin);
       }
 
+      if (url.pathname === "/api/usd") {
+        const term = url.searchParams.get("term") || "";
+        const offsetParam = url.searchParams.get("offset") ?? "0";
+        if (!TERM_PATTERN.test(term)) {
+          return jsonResponse(
+            { error: "A six-digit Banner term code is required." },
+            400,
+            origin
+          );
+        }
+        if (!OFFSET_PATTERN.test(offsetParam)) {
+          return jsonResponse(
+            { error: "Page offset must be a non-negative integer." },
+            400,
+            origin
+          );
+        }
+        const offset = Number(offsetParam);
+        if (!Number.isSafeInteger(offset) || offset > MAX_PAGE_OFFSET) {
+          return jsonResponse(
+            { error: `Page offset must be between 0 and ${MAX_PAGE_OFFSET}.` },
+            400,
+            origin
+          );
+        }
+        return addBrowserHeaders(
+          await usdPageResponse(request, term, offset, context),
+          origin
+        );
+      }
+
       if (url.pathname === "/api/semester") {
         const term = url.searchParams.get("term") || "";
         if (!TERM_PATTERN.test(term)) {
@@ -472,6 +622,7 @@ export default {
           name: "USD Beacom catalog API",
           endpoints: [
             "/api/terms",
+            "/api/usd?term=202680&offset=0",
             "/api/semester?term=202680",
             "/api/instructor?term=202680&name=Carr"
           ]

@@ -360,3 +360,41 @@ The legacy `econ/` HTML files that use `sakura.css` now live in the notes repo
 (at `notes/econ/`). They're pre-Jekyll study notes that aren't linked from
 anywhere in the current nav tree but are still actively served via redirect
 stubs in the main repo.
+
+## USD Course Search and Cloudflare Worker API
+
+The unofficial USD course search applet lives at `usd/beacom-catalog.html`, and
+its companion Cloudflare Worker lives at
+`usd/_cloudflare-worker-source/usd-beacom-catalog-api/`. The deployed Worker is
+served at `https://usd-beacom-catalog-api.rmwinslow.workers.dev` and acts as a
+stateless JSON adapter over SDBOR's public Banner course database so neither
+the browser nor an automated agent has to juggle Banner session cookies.
+
+Agents and scripts can trigger the Worker endpoints directly over plain HTTPS
+without sending an `Origin` header (omitting `Origin` is explicitly allowed by
+the Worker, whereas browser requests are restricted to `rmwinslow.com`,
+`rmwinslow.github.io`, `file://`, and specific localhost ports):
+
+- `GET /api/terms` returns the available six-digit Banner term codes (`YYYY10`
+  for Spring, `YYYY50` for Summer, `YYYY80` for Fall).
+- `GET /api/usd?term=202680&offset=0` returns a single trimmed 500-row page of
+  all University of South Dakota sections (`txt_campus=U`) along with
+  `totalCount`. To retrieve a complete semester, request `offset=0` first to
+  read `totalCount`, then fetch the remaining offsets (`500`, `1000`, ...) in
+  parallel until `offset >= totalCount` and deduplicate by `term` plus
+  `courseReferenceNumber`. Each page is cached at Cloudflare's edge for 15
+  minutes. Because Banner regenerates `faculty[].bannerId` on every anonymous
+  session, `/api/usd` drops `bannerId` and preserves `displayName` and
+  `emailAddress` (use lowercased `emailAddress`, falling back to lowercased
+  `displayName`, as the stable instructor key).
+- `GET /api/instructor?term=202680&name=Winslow` returns up to 500 USD sections
+  for a single instructor name search in one term.
+- `GET /api/semester?term=202680` is retained for backwards compatibility and
+  runs the older single-call Beacom heuristic (seed subjects, those
+  instructors' other sections, and Beacom Hall `UB`).
+
+After editing `usd/_cloudflare-worker-source/usd-beacom-catalog-api/src/index.js`,
+deploy the Worker with `npm install` followed by `npm run deploy` inside that
+directory so the live endpoints match the repository. See
+`usd/_cloudflare-worker-source/usd-beacom-catalog-api/README.md` for full route
+contracts and examples.

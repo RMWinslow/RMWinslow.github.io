@@ -1,0 +1,145 @@
+Querying the SDBOR Ellucian Banner Course Database for USD
+==========================================================
+
+The public browser entry point for the South Dakota Board of Regents (SDBOR)
+course search is:
+
+  https://registration.sdbor.edu/StudentRegistrationSsb/ssb/term/termSelection?mepCode=BOR&mode=search
+
+All API routes below share this base URL:
+
+  APP = https://registration.sdbor.edu/StudentRegistrationSsb/ssb
+
+Include `X-Requested-With: XMLHttpRequest` and `Accept-Encoding: gzip` on the
+JSON requests below (gzip cuts response size by roughly 10x). If you want
+stateless JSON without managing Banner cookies, skip to Section 3 for the
+companion Cloudflare Worker.
+
+
+1. Start an Anonymous Session and Select a Term
+-----------------------------------------------
+No login is required, but Banner tracks your selected term and search state in
+a cookie-backed anonymous session (`JSESSIONID`). Keep one cookie jar across
+requests.
+
+First, fetch the entry page to initialize the session cookie:
+
+  GET  {APP}/term/termSelection?mepCode=BOR&mode=search
+
+Next, if you need to look up available six-digit term codes (`YYYY10` = Spring,
+`YYYY50` = Summer, `YYYY80` = Fall), request the term list:
+
+  GET  {APP}/classSearch/getTerms?searchTerm=&offset=1&max=100
+
+Finally, select the term you want to query (for example, `202680` for Fall
+2026). This step is required before any course query will return results:
+
+  POST {APP}/term/search?mode=search
+  Content-Type: application/x-www-form-urlencoded; charset=UTF-8
+  Body: term=202680
+
+
+2. Query USD Courses
+--------------------
+Once a term is selected in the session, query `{APP}/searchResults/searchResults`
+with `txt_term` (the six-digit term code) and `txt_campus=U` (University of
+South Dakota—this covers Vermillion, Sioux Falls, online, clinical, and
+internship sections).
+
+Banner retains search filters inside the session, so if you run a second,
+different query, re-POST `/term/search?mode=search` first (or start a fresh
+session) to clear the previous filters.
+
+In most cases, 
+you'll want to add one or more filters from Section 2.1 to keep the response small. 
+If you need every USD section for an entire semester, see Section 2.2
+(an unfiltered USD semester returns roughly 2,500 sections, and Banner caps
+each response at 500 rows).
+
+
+2.1. Filtered Queries (Recommended)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Pass `txt_term`, `txt_campus=U`, `pageOffset=0`, and `pageMaxSize=500`, along
+with any filters below. Different parameters combine with AND; comma-separated
+values inside a single parameter combine with OR.
+
+Example (all Fall 2026 Economics sections):
+
+  GET  {APP}/searchResults/searchResults?txt_term=202680&txt_campus=U&txt_subject=ECON&pageOffset=0&pageMaxSize=500
+
+Common filters:
+
+- Subject:
+    txt_subject=ECON
+    txt_subject=ACCT,BADM,BLAW,DSCI,ECON,EMBA,ENTR,FIN,HRM,HSAD,MGMT,MKTG
+    (the comma-separated list above is the Beacom School of Business subjects)
+
+- Specific course:
+    txt_subject=ECON&txt_courseNumber=202
+    (or txt_subjectcoursecombo=ECON202)
+
+- Building (for example, Beacom Hall is `UB`):
+    txt_building=UB
+
+- Academic level:
+    txt_level=UG        (UG = Undergraduate, GR = Graduate, LA = Law, MD = Medical)
+
+- Delivery or physical site:
+    txt_session=U,F,I   (U = Vermillion, F = USD-Sioux Falls, I = Online;
+                         omit txt_session to include every USD offering)
+
+- Instructor (requires a lookup in the same session):
+    Banner does not accept instructor names directly in `searchResults`, and it
+    assigns each instructor a temporary session-specific ID. First look up the
+    instructor's `code` in your current session:
+
+      GET  {APP}/classSearch/get_instructor?searchTerm=Winslow&term=202680&offset=1&max=20
+
+    Then pass that `code` as `txt_instructor=<code>` to `searchResults` using
+    the same cookie jar. Never reuse an instructor ID across sessions; to match
+    instructors across sessions or terms, use lowercased `emailAddress` (with a
+    fallback to `displayName`).
+
+
+2.2. Full-Semester Queries and Pagination
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+To fetch every USD section for a semester, omit the filters in Section 2.1 and
+query `searchResults` with only `txt_term` and `txt_campus=U`, sorting
+consistently so pages do not drift:
+
+  GET  {APP}/searchResults/searchResults?txt_term=202680&txt_campus=U&pageOffset=0&pageMaxSize=500&sortColumn=subjectDescription&sortDirection=asc
+
+Each JSON response contains `totalCount` and a `data` array of up to 500
+section objects (Banner ignores values of `pageMaxSize` above 500). To retrieve
+the remaining rows:
+
+1. Read `totalCount` and `len(data)` from the first page (`pageOffset=0`).
+2. Request the remaining pages by stepping `pageOffset` (a row offset, not a
+   page number) in increments of `len(data)`—500, 1000, 1500, and so on—until
+   `pageOffset >= totalCount`. For example, the second page is:
+
+     GET  {APP}/searchResults/searchResults?txt_term=202680&txt_campus=U&pageOffset=500&pageMaxSize=500&sortColumn=subjectDescription&sortDirection=asc
+
+3. Remaining pages can be fetched in parallel once you know `totalCount`.
+4. Deduplicate the combined rows by `term` + `courseReferenceNumber` (CRN).
+
+(The same pagination loop applies if a filtered query in Section 2.1 returns
+more than 500 sections.)
+
+
+3. Stateless Alternative: Companion Cloudflare Worker
+-----------------------------------------------------
+If you want plain JSON without managing Banner cookies, sessions, or raw
+response bloat, the companion Cloudflare Worker wraps the endpoints above (no
+`Origin` header is required for CLI tools or scripts; responses are cached for
+15 minutes):
+
+- Available terms:
+    GET https://usd-beacom-catalog-api.rmwinslow.workers.dev/api/terms
+
+- Full USD semester (trimmed 500-row pages; paginate `offset=0, 500, 1000, ...`
+  until `offset >= totalCount`):
+    GET https://usd-beacom-catalog-api.rmwinslow.workers.dev/api/usd?term=202680&offset=0
+
+- Single instructor in one term (handles the two-step lookup automatically):
+    GET https://usd-beacom-catalog-api.rmwinslow.workers.dev/api/instructor?term=202680&name=Winslow

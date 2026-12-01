@@ -17,138 +17,522 @@ redirect_from:
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>USD Beacom Course Search</title>
+  <title>Unofficial USD Course Search</title>
   <style>
+    :root {
+      --usd-red: #ad0000;
+      --usd-red-dark: #850000;
+      --usd-tint: #faf3f3;
+      --bg: #f8f8f7;
+      --surface: #ffffff;
+      --border: #c6c6c4;
+      --border-strong: #8d8d8a;
+      --text: #1a1a1a;
+      --muted: #595956;
+      --stripe: #f4f4f2;
+    }
+
     * {
       box-sizing: border-box;
     }
 
     body {
-      margin: 6px;
+      margin: 0;
+      padding: 12px 14px 28px 20px;
+      background: var(--bg);
+      color: var(--text);
+      font: 14px/1.4 system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+    }
+
+    .page-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 6px 14px;
+      margin: 0 0 10px;
+      padding: 18px 0 8px;
+      border-bottom: 3px solid var(--usd-red);
     }
 
     h1 {
-      margin: 0 0 5px;
+      position: relative;
+      margin: 0;
+      font-size: 1.55rem;
+      line-height: 1.15;
+      letter-spacing: -0.01em;
     }
 
-    #search-form {
-      display: grid;
-      grid-template-columns: max-content max-content minmax(16rem, 1fr);
-      gap: 4px;
-      align-items: stretch;
-    }
-
-    #search-form > fieldset {
-      margin-bottom: 0;
-    }
-
-    fieldset {
-      min-width: 0;
-      margin-bottom: 4px;
-    }
-
-    p {
-      margin-bottom: 4px;
-    }
-
-    #term-options {
-      columns: auto;
-    }
-
-    #term-options > div {
+    .unofficial {
+      position: absolute;
+      left: -16px;
+      top: -0.34em;
+      z-index: 1;
+      color: var(--usd-red);
+      font-family: "Comic Sans MS", "Comic Sans", cursive;
+      font-size: 0.62em;
+      font-weight: 700;
+      line-height: 1;
+      transform: rotate(-12deg);
+      transform-origin: left bottom;
+      pointer-events: none;
       white-space: nowrap;
     }
 
-    #subject-options {
-      display: grid;
-      grid-template-columns: max-content;
-      gap: 2px 3px;
-      align-items: start;
-    }
-
-    #subject-options fieldset {
-      display: block;
+    .header-note {
       margin: 0;
+      color: var(--muted);
+      font-size: 0.88rem;
     }
 
-    #other-options {
+    .panel {
+      margin: 0 0 8px;
+      padding: 10px 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+
+    fieldset.panel {
+      padding-top: 8px;
+    }
+
+    fieldset.panel > legend {
+      padding: 0 6px;
+      color: var(--usd-red);
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    .summary-stack {
       display: flex;
-      min-width: 0;
       flex-direction: column;
+      gap: 5px;
+      margin-bottom: 8px;
+    }
+
+    .summary-stack:empty {
+      display: none;
+    }
+
+    .summary-block {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px 12px;
+      padding: 5px 10px;
+      background: var(--usd-tint);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--usd-red);
+    }
+
+    .summary-block-main {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 3px 9px;
+      min-width: 0;
+    }
+
+    .summary-block-actions {
+      display: flex;
+      align-items: center;
       gap: 4px;
+      flex-shrink: 0;
     }
 
-    #other-options > fieldset {
-      margin: 0;
+    .summary-label {
+      font-weight: 700;
+      color: var(--usd-red);
+      white-space: nowrap;
     }
 
-    #search-controls {
-      grid-column: 1 / -1;
-      margin-bottom: 0;
+    .summary-item {
+      white-space: nowrap;
     }
 
-    #search-button {
-      font-size: 1.25em;
+    .summary-sep {
+      color: var(--border-strong);
     }
 
-    input[type="search"] {
-      width: 20rem;
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 14px;
+      padding: 8px 10px;
+      margin-bottom: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+
+    .toolbar-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px 6px;
+    }
+
+    .toolbar-label {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-right: 2px;
+    }
+
+    .ay-grid {
+      display: grid;
+      grid-template-columns: max-content repeat(3, minmax(12rem, max-content));
+      gap: 5px 14px;
+      align-items: baseline;
+      margin: 6px 0 8px;
+    }
+
+    .ay-label {
+      font-weight: 700;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .term-cell {
+      white-space: nowrap;
+    }
+
+    .term-cell label {
+      cursor: pointer;
+    }
+
+    .term-cell input {
+      margin-right: 4px;
+      vertical-align: -1px;
+    }
+
+    .term-meta {
+      margin-left: 4px;
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .term-meta.loading {
+      color: var(--usd-red);
+    }
+
+    .term-meta.error {
+      color: #a00;
+      font-weight: 700;
+    }
+
+    details {
+      margin: 8px 0;
+    }
+
+    summary {
+      cursor: pointer;
+      color: var(--text);
+      font-weight: 600;
+      user-select: none;
+    }
+
+    summary:hover {
+      color: var(--usd-red);
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 8px;
+      margin-top: 10px;
+    }
+
+    button {
+      padding: 5px 11px;
+      border: 1px solid var(--border-strong);
+      border-radius: 0;
+      background: #efefef;
+      color: var(--text);
+      font: inherit;
+      cursor: pointer;
+    }
+
+    button:hover:not(:disabled) {
+      background: #e4e4e2;
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: default;
+    }
+
+    button.primary {
+      background: var(--usd-red);
+      border-color: var(--usd-red-dark);
+      color: #ffffff;
+      font-weight: 600;
+      padding: 5px 13px;
+    }
+
+    button.primary:hover:not(:disabled) {
+      background: var(--usd-red-dark);
+    }
+
+    button.small {
+      padding: 2px 7px;
+      font-size: 0.84rem;
+    }
+
+    button.toggle-btn[aria-pressed="true"] {
+      background: #f4dede;
+      border-color: var(--usd-red);
+      color: var(--usd-red-dark);
+      font-weight: 700;
+    }
+
+    button.toggle-btn[aria-pressed="true"]:hover:not(:disabled) {
+      background: #ecd0d0;
+    }
+
+    button.remove-btn {
+      padding: 2px 6px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .editor-input-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 10px;
+      margin: 4px 0;
+    }
+
+    .editor-input-row input[type="search"] {
+      width: 24rem;
       max-width: 100%;
     }
 
+    .editor-hint {
+      color: var(--muted);
+      font-size: 0.84rem;
+    }
+
+    input[type="search"],
+    input[type="text"] {
+      padding: 5px 8px;
+      border: 1px solid var(--border-strong);
+      border-radius: 0;
+      background: #fff;
+      color: var(--text);
+      font: inherit;
+    }
+
+    input[type="search"]:focus,
+    input[type="text"]:focus {
+      outline: 2px solid var(--usd-red);
+      outline-offset: -1px;
+    }
+
+    .presets-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px 6px;
+      padding: 6px 9px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      margin-bottom: 8px;
+    }
+
+    .subject-picker-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+
+    .subject-picker-controls input[type="search"] {
+      width: 15rem;
+      max-width: 100%;
+      padding: 3px 7px;
+    }
+
+    .subject-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+      gap: 3px 10px;
+      max-height: 14rem;
+      overflow-y: auto;
+      padding: 6px;
+      border: 1px solid var(--border);
+      background: #fff;
+    }
+
+    .subject-item {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-size: 0.88rem;
+    }
+
+    .subject-item label {
+      cursor: pointer;
+    }
+
+    .subject-item input {
+      margin-right: 4px;
+      vertical-align: -1px;
+    }
+
+    .subject-count {
+      color: var(--muted);
+      font-size: 0.8rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .check-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 16px;
+      margin: 4px 0;
+    }
+
+    .check-row label {
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .check-row input {
+      margin-right: 4px;
+      vertical-align: -1px;
+    }
+
+    .column-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px 14px;
+      padding: 6px 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      font-size: 0.88rem;
+    }
+
+    .column-grid label {
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .progress-box {
+      padding: 8px 12px;
+      margin: 0 0 10px;
+      border: 1px solid var(--usd-red);
+      background: var(--usd-tint);
+    }
+
+    .progress-box progress {
+      display: block;
+      width: 100%;
+      max-width: 32rem;
+      height: 14px;
+      margin-top: 5px;
+      accent-color: var(--usd-red);
+    }
+
     #status,
-    #warning {
-      margin: 3px 0;
+    #warning,
+    #terms-status,
+    #step1-error,
+    #editor-error {
+      margin: 4px 0;
     }
 
     #status:empty,
     #warning:empty,
-    #terms-status:empty {
+    #terms-status:empty,
+    #step1-error:empty,
+    #editor-error:empty {
       display: none;
     }
 
-    #warning {
-      font-weight: bold;
+    #warning,
+    #step1-error,
+    #editor-error {
+      color: var(--usd-red-dark);
+      font-weight: 700;
+    }
+
+    .results-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px 12px;
+      padding: 5px 8px;
+      background: #ecece9;
+      border: 1px solid var(--border-strong);
+      border-bottom: 0;
+      font-weight: 700;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
     }
 
     table {
       width: 100%;
-      border: 2px inset #eee;
-      border-spacing: 0;
-      color: #000;
-      background: #fff;
-      font: 1em/1.25 "MS Sans Serif", Tahoma, Arial, sans-serif;
-    }
-
-    caption {
-      padding: 2px 3px;
-      border: 2px outset #eee;
-      caption-side: top;
-      background: #c0c0c0;
-      font-weight: bold;
-      text-align: left;
+      border-collapse: collapse;
+      color: var(--text);
+      background: var(--surface);
+      font-size: 0.88rem;
+      line-height: 1.3;
     }
 
     th,
     td {
-      padding: 1px 3px;
-      border-right: 1px solid #808080;
-      border-bottom: 1px solid #808080;
+      padding: 3px 6px;
+      border-right: 1px solid #d8d8d5;
+      border-bottom: 1px solid #d8d8d5;
       text-align: left;
       vertical-align: top;
     }
 
+    th:last-child,
+    td:last-child {
+      border-right: 0;
+    }
+
     th {
-      border-top: 1px solid #fff;
-      border-right-color: #404040;
-      border-bottom-color: #404040;
-      border-left: 1px solid #fff;
-      background: #c0c0c0;
+      background: #e6e6e3;
+      border-bottom: 2px solid var(--border-strong);
       white-space: nowrap;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    th:hover {
+      background: #dcdcd8;
+    }
+
+    th[aria-sort="ascending"]::after {
+      content: " \25B2";
+      color: var(--usd-red);
+      font-size: 0.75em;
+    }
+
+    th[aria-sort="descending"]::after {
+      content: " \25BC";
+      color: var(--usd-red);
+      font-size: 0.75em;
     }
 
     td {
       white-space: nowrap;
+      font-variant-numeric: tabular-nums;
     }
 
     td:nth-child(5),
@@ -157,273 +541,418 @@ redirect_from:
     td:nth-child(9),
     td:nth-child(12) {
       white-space: normal;
+      font-variant-numeric: normal;
     }
 
     tbody tr:nth-child(even) td {
-      background: #eee;
+      background: var(--stripe);
+    }
+
+    tbody tr:hover td {
+      background: var(--usd-tint);
+    }
+
+    .footnote {
+      margin-top: 14px;
+      color: var(--muted);
+      font-size: 0.82rem;
+      max-width: 72rem;
+    }
+
+    .footnote a {
+      color: var(--usd-red);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @media (max-width: 720px) {
+      .ay-grid {
+        grid-template-columns: 1fr;
+        gap: 3px;
+      }
+
+      .ay-label {
+        margin-top: 6px;
+      }
     }
   </style>
+  <style id="column-visibility-style"></style>
 </head>
 <body>
-  <h1>USD Beacom* Course Search</h1>
+  <header class="page-header">
+    <h1><span class="unofficial">Unofficial</span>USD Course Search</h1>
+    <p class="header-note">Multi-semester search across all University of South Dakota sections from SDBOR Banner.</p>
+  </header>
 
-  <fieldset>
-    <form id="search-form">
-    <fieldset id="semester-options">
-      <legend>Semesters</legend>
-      <p id="terms-status" role="status">Loading semesters...</p>
-      <div id="term-options"></div>
-      <p>
-        <button id="select-all-terms" type="button">Select all</button>
-        <button id="deselect-all-terms" type="button">Deselect all</button>
-      </p>
-    </fieldset>
-
-    <fieldset id="subject-filter">
-      <legend>Subjects</legend>
-
-      <div id="subject-options">
-        <fieldset>
-          <legend>ECON/DSCI</legend>
-          <div>
-            <input id="subject-econ" name="subject" type="checkbox" value="ECON" checked>
-            <label for="subject-econ">Economics (ECON)</label>
-          </div>
-          <div>
-            <input id="subject-dsci" name="subject" type="checkbox" value="DSCI" checked>
-            <label for="subject-dsci">Decision Sciences (DSCI)</label>
-          </div>
-        </fieldset>
-
-        <fieldset>
-          <legend>ACCT/FIN</legend>
-          <div>
-            <input id="subject-acct" name="subject" type="checkbox" value="ACCT" checked>
-            <label for="subject-acct">Accounting (ACCT)</label>
-          </div>
-          <div>
-            <input id="subject-fin" name="subject" type="checkbox" value="FIN" checked>
-            <label for="subject-fin">Finance (FIN)</label>
-          </div>
-        </fieldset>
-
-        <fieldset>
-          <legend>EMM</legend>
-          <div>
-            <input id="subject-badm" name="subject" type="checkbox" value="BADM" checked>
-            <label for="subject-badm">Business Administration (BADM)</label>
-          </div>
-          <div>
-            <input id="subject-blaw" name="subject" type="checkbox" value="BLAW" checked>
-            <label for="subject-blaw">Business Law (BLAW)</label>
-          </div>
-          <div>
-            <input id="subject-entr" name="subject" type="checkbox" value="ENTR" checked>
-            <label for="subject-entr">Entrepreneurship (ENTR)</label>
-          </div>
-          <div>
-            <input id="subject-hrm" name="subject" type="checkbox" value="HRM" checked>
-            <label for="subject-hrm">Human Resource Management (HRM)</label>
-          </div>
-          <div>
-            <input id="subject-mgmt" name="subject" type="checkbox" value="MGMT" checked>
-            <label for="subject-mgmt">Management (MGMT)</label>
-          </div>
-          <div>
-            <input id="subject-mktg" name="subject" type="checkbox" value="MKTG" checked>
-            <label for="subject-mktg">Marketing (MKTG)</label>
-          </div>
-        </fieldset>
-
-        <fieldset>
-          <legend>HSAD</legend>
-          <div>
-            <input id="subject-hsad" name="subject" type="checkbox" value="HSAD" checked>
-            <label for="subject-hsad">Health Services Administration (HSAD)</label>
-          </div>
-        </fieldset>
-      </div>
-
-      <div>
-        <input id="subject-other" name="subject" type="checkbox" value="__OTHER__" checked>
-        <label for="subject-other">Other (EMBA, UHON, etc.)*</label>
-      </div>
-      <p><small>*Includes every subject not listed above.</small></p>
-
-      <p>
-        <button id="select-all-subjects" type="button">Select all</button>
-        <button id="deselect-all-subjects" type="button">Deselect all</button>
-      </p>
-    </fieldset>
-
-    <div id="other-options">
-      <fieldset id="instructor-filter">
-        <legend>Other</legend>
-        <p>
-          <label for="instructor">Instructor name:</label>
-          <input id="instructor" name="instructor" type="search">
-        </p>
-      </fieldset>
-
-      <fieldset id="column-filter">
-        <legend>Columns</legend>
-        <div><input id="column-semester" type="checkbox" data-column="1" checked> <label for="column-semester">Semester</label></div>
-        <div><input id="column-course" type="checkbox" data-column="2" checked> <label for="column-course">Course</label></div>
-        <div><input id="column-section" type="checkbox" data-column="3" checked> <label for="column-section">Section</label></div>
-        <div><input id="column-crn" type="checkbox" data-column="4" checked> <label for="column-crn">CRN</label></div>
-        <div><input id="column-title" type="checkbox" data-column="5" checked> <label for="column-title">Title</label></div>
-        <div><input id="column-credits" type="checkbox" data-column="6" checked> <label for="column-credits">Credits</label></div>
-        <div><input id="column-instructor" type="checkbox" data-column="7" checked> <label for="column-instructor">Instructor</label></div>
-        <div><input id="column-schedule-type" type="checkbox" data-column="8" checked> <label for="column-schedule-type">Schedule type</label></div>
-        <div><input id="column-instructional-method" type="checkbox" data-column="9"> <label for="column-instructional-method">Instructional method</label></div>
-        <div><input id="column-days" type="checkbox" data-column="10" checked> <label for="column-days">Days</label></div>
-        <div><input id="column-time" type="checkbox" data-column="11" checked> <label for="column-time">Time</label></div>
-        <div><input id="column-building" type="checkbox" data-column="12" checked> <label for="column-building">Building</label></div>
-        <div><input id="column-room" type="checkbox" data-column="13" checked> <label for="column-room">Room</label></div>
-        <div><input id="column-enrollment" type="checkbox" data-column="14"> <label for="column-enrollment">Enrollment</label></div>
-        <div><input id="column-start-date" type="checkbox" data-column="15"> <label for="column-start-date">Start date</label></div>
-        <div><input id="column-end-date" type="checkbox" data-column="16"> <label for="column-end-date">End date</label></div>
-      </fieldset>
+  <!-- Step 1: Choose semesters -->
+  <fieldset id="step-semesters" class="panel">
+    <legend>1. Choose Semesters</legend>
+    <p id="terms-status" role="status">Loading available semesters...</p>
+    <div id="recent-terms" class="ay-grid"></div>
+    <details id="older-terms-details" class="hidden">
+      <summary id="older-terms-summary">Older semesters</summary>
+      <div id="older-terms" class="ay-grid"></div>
+    </details>
+    <p id="step1-error" role="alert"></p>
+    <div class="actions">
+      <button id="next-step-button" type="button" class="primary">Next &rarr;</button>
+      <button id="clear-terms-button" type="button">Clear</button>
+      <span id="preload-hint" class="term-meta"></span>
     </div>
-
-    <p id="search-controls">
-      <button id="search-button" type="submit">Search</button>
-    </p>
-    </form>
   </fieldset>
+
+  <!-- Active selection blocks: Semesters + any added filters -->
+  <div id="summary-stack" class="summary-stack"></div>
+
+  <!-- Active single-filter editor (opens when user clicks a filter button or Change) -->
+  <form id="filter-editor-form" class="hidden">
+    <fieldset id="filter-editor-panel" class="panel">
+      <legend id="filter-editor-legend">Filter</legend>
+
+      <!-- Subject editor -->
+      <div id="editor-subject" class="hidden">
+        <div class="presets-bar">
+          <span class="toolbar-label">Presets:</span>
+          <button type="button" class="small toggle-btn" data-subject-preset="beacom" aria-pressed="false">Beacom</button>
+          <button type="button" class="small toggle-btn" data-subject-preset="econ-dsci" aria-pressed="false">ECON/DSCI</button>
+          <button type="button" class="small toggle-btn" data-subject-preset="acct-fin" aria-pressed="false">ACCT/FIN</button>
+          <button type="button" class="small toggle-btn" data-subject-preset="emm" aria-pressed="false">EMM</button>
+          <button type="button" class="small toggle-btn" data-subject-preset="hsad" aria-pressed="false">HSAD</button>
+        </div>
+        <div id="subject-picker-body">
+          <div class="subject-picker-controls">
+            <input id="subject-filter-input" type="search" placeholder="Narrow subject list (e.g. ECON, Math)...">
+            <button type="button" class="small" data-subject-action="all">Select all</button>
+            <button type="button" class="small" data-subject-action="none">Clear</button>
+            <span id="subject-picker-note" class="term-meta"></span>
+          </div>
+          <div id="subject-list" class="subject-list"></div>
+        </div>
+      </div>
+
+      <!-- Instructor editor -->
+      <div id="editor-instructor" class="hidden">
+        <div class="editor-input-row">
+          <input id="instructor-input" type="search" list="instructor-suggestions" placeholder="Instructor name or email (e.g. Winslow, Carr)">
+          <span class="editor-hint">Matches any part of the instructor's name or USD email.</span>
+        </div>
+        <datalist id="instructor-suggestions"></datalist>
+      </div>
+
+      <!-- Course / title / CRN editor -->
+      <div id="editor-course" class="hidden">
+        <div class="editor-input-row">
+          <input id="course-input" type="search" placeholder="Course code, title, or CRN (e.g. ECON 202, Macro, 74718)">
+          <span class="editor-hint">Matches subject + number, course title, or 5-digit CRN.</span>
+        </div>
+      </div>
+
+      <!-- Building / room editor -->
+      <div id="editor-location" class="hidden">
+        <div class="presets-bar">
+          <span class="toolbar-label">Presets:</span>
+          <button type="button" class="small toggle-btn" data-location-preset="Beacom Hall" aria-pressed="false">Beacom Hall</button>
+          <button type="button" class="small toggle-btn" data-location-preset="Sioux Falls" aria-pressed="false">Sioux Falls</button>
+        </div>
+        <div class="editor-input-row">
+          <input id="location-input" type="search" list="building-suggestions" placeholder="Building name, code, or room (e.g. Beacom, UB, 244)">
+          <span class="editor-hint">Matches building name, Banner code (e.g. UB), or room number.</span>
+        </div>
+        <datalist id="building-suggestions"></datalist>
+      </div>
+
+      <!-- Delivery type editor -->
+      <div id="editor-delivery" class="hidden">
+        <div id="delivery-checkboxes" class="check-row">
+          <label><input type="checkbox" value="face-to-face"> Face-to-Face</label>
+          <label><input type="checkbox" value="online"> Online / Virtual</label>
+          <label><input type="checkbox" value="hybrid"> Hybrid / HyFlex</label>
+          <label><input type="checkbox" value="other"> Other (clinical, internship, etc.)</label>
+        </div>
+      </div>
+
+      <p id="editor-error" role="alert"></p>
+      <div class="actions">
+        <button id="editor-search-button" type="submit" class="primary">Apply &amp; Search</button>
+        <button id="editor-done-button" type="button">Add filter</button>
+        <button id="editor-cancel-button" type="button">Cancel</button>
+      </div>
+    </fieldset>
+  </form>
+
+  <!-- Filter toolbar (shown after Step 1) -->
+  <div id="filter-toolbar" class="toolbar hidden">
+    <div class="toolbar-group">
+      <span class="toolbar-label">Filter by:</span>
+      <button type="button" data-add-filter="subject">+ Subject</button>
+      <button type="button" data-add-filter="instructor">+ Instructor</button>
+      <button type="button" data-add-filter="course">+ Course / CRN</button>
+      <button type="button" data-add-filter="location">+ Building / Room</button>
+      <button type="button" data-add-filter="delivery">+ Delivery</button>
+    </div>
+    <div class="toolbar-group">
+      <button id="run-search-button" type="button" class="primary">Search</button>
+      <button id="show-all-button" type="button">Show all</button>
+    </div>
+  </div>
+
+  <div id="load-progress" class="progress-box hidden" role="status" aria-live="polite">
+    <div id="load-progress-text"></div>
+    <progress id="load-progress-bar" value="0" max="1"></progress>
+  </div>
 
   <p id="status" role="status" aria-live="polite"></p>
   <p id="warning" role="alert"></p>
 
-  <table id="results-table">
-    <caption id="results-caption">Course results</caption>
-    <thead>
-      <tr>
-        <th scope="col">Semester</th>
-        <th scope="col">Course</th>
-        <th scope="col">Section</th>
-        <th scope="col">CRN</th>
-        <th scope="col">Title</th>
-        <th scope="col">Credits</th>
-        <th scope="col">Instructor</th>
-        <th scope="col">Type</th>
-        <th scope="col">Method</th>
-        <th scope="col">Days</th>
-        <th scope="col">Time</th>
-        <th scope="col">Building</th>
-        <th scope="col">Room</th>
-        <th scope="col">Enrollment</th>
-        <th scope="col">Start date</th>
-        <th scope="col">End date</th>
-      </tr>
-    </thead>
-    <tbody id="results-body"></tbody>
-  </table>
+  <!-- Results section (table + on-demand columns drawer) -->
+  <div id="results-section" class="hidden">
+    <div class="results-header">
+      <span id="results-caption">Course results</span>
+      <button id="toggle-columns-button" type="button" class="small">Columns (12/16)</button>
+    </div>
 
-  <p>
-    <small>
-      This is an unofficial tool that queries SDBOR's publicly viewable course
-      database. There's no actual way to see "Beacom" courses in the data, so I
-      perform the following three queries for a semester: <em>Firstly</em>, I get
-      every section with one of the "main" Beacom subject codes.
-      (<code>ACCT</code>, <code>BADM</code>, <code>BLAW</code>,
-      <code>DSCI</code>, <code>ECON</code>, <code>EMBA</code>,
-      <code>ENTR</code>, <code>FIN</code>, <code>HRM</code>,
-      <code>HSAD</code>, <code>MGMT</code>, <code>MKTG</code>).
-      <em>Secondly</em>, I find every instructor that teaches at least one
-      section with one of those subjects, and include every one of that
-      instructor's sections. <em>Thirdly</em>, I also include every section
-      taught physically within Beacom Hall. This does mean that the table may
-      fail to return results for a Beacom instructor who, I don't know, only
-      teaches online UHON classes in a particular semester, so use the
-      "Instructor name" box if you need to be absolutely sure that you're
-      getting all the results for a given instructor.
-    </small>
+    <fieldset id="columns-panel" class="panel hidden" style="margin: 0; border-top: 0; border-bottom: 0;">
+      <legend>Visible Columns</legend>
+      <div id="column-filter" class="column-grid">
+        <label><input type="checkbox" data-column="1" checked> Semester</label>
+        <label><input type="checkbox" data-column="2" checked> Course</label>
+        <label><input type="checkbox" data-column="3" checked> Section</label>
+        <label><input type="checkbox" data-column="4" checked> CRN</label>
+        <label><input type="checkbox" data-column="5" checked> Title</label>
+        <label><input type="checkbox" data-column="6" checked> Credits</label>
+        <label><input type="checkbox" data-column="7" checked> Instructor</label>
+        <label><input type="checkbox" data-column="8" checked> Type</label>
+        <label><input type="checkbox" data-column="9"> Method</label>
+        <label><input type="checkbox" data-column="10" checked> Days</label>
+        <label><input type="checkbox" data-column="11" checked> Time</label>
+        <label><input type="checkbox" data-column="12" checked> Building</label>
+        <label><input type="checkbox" data-column="13" checked> Room</label>
+        <label><input type="checkbox" data-column="14"> Enrollment</label>
+        <label><input type="checkbox" data-column="15"> Start date</label>
+        <label><input type="checkbox" data-column="16"> End date</label>
+      </div>
+      <div class="actions">
+        <button id="done-columns-button" type="button" class="small primary">Done</button>
+        <button id="default-columns-button" type="button" class="small">Default</button>
+        <button id="all-columns-button" type="button" class="small">Show all</button>
+      </div>
+    </fieldset>
+
+    <div class="table-wrap">
+      <table id="results-table">
+        <thead>
+          <tr>
+            <th scope="col" data-sort="term">Semester</th>
+            <th scope="col" data-sort="course">Course</th>
+            <th scope="col" data-sort="section">Section</th>
+            <th scope="col" data-sort="crn">CRN</th>
+            <th scope="col" data-sort="title">Title</th>
+            <th scope="col" data-sort="credits">Credits</th>
+            <th scope="col" data-sort="instructor">Instructor</th>
+            <th scope="col" data-sort="type">Type</th>
+            <th scope="col" data-sort="method">Method</th>
+            <th scope="col" data-sort="days">Days</th>
+            <th scope="col" data-sort="time">Time</th>
+            <th scope="col" data-sort="building">Building</th>
+            <th scope="col" data-sort="room">Room</th>
+            <th scope="col" data-sort="enrollment">Enrollment</th>
+            <th scope="col" data-sort="startDate">Start date</th>
+            <th scope="col" data-sort="endDate">End date</th>
+          </tr>
+        </thead>
+        <tbody id="results-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <p class="footnote">
+    This is an unofficial tool that queries
+    <a href="https://registration.sdbor.edu/StudentRegistrationSsb/ssb/term/termSelection?mepCode=BOR&amp;mode=search" target="_blank" rel="noopener noreferrer">SDBOR's public Banner course database</a>
+    for all University of South Dakota sections (<code>txt_campus=U</code>).
+    If you are using an AI agent, I've written
+    <a href="banner-query-guide.txt">some instructions for agents to access the catalog directly</a>.
   </p>
+  <!--
+    Direct query instructions for agents and scripts: banner-query-guide.txt
+    Companion Cloudflare Worker (no Origin header required):
+      GET https://usd-beacom-catalog-api.rmwinslow.workers.dev/api/terms
+      GET https://usd-beacom-catalog-api.rmwinslow.workers.dev/api/usd?term=202680&offset=0
+  -->
 
-  <!-- TODO: Add pagination so a semester with a source query above 500 sections can be retrieved in full. -->
   <script>
     "use strict";
 
-    const API_ROOT = "https://usd-beacom-catalog-api.rmwinslow.workers.dev/api";
-    const SIMULTANEOUS_REQUESTS = 4;
-    const OTHER_SUBJECT = "__OTHER__";
+    const DEFAULT_API_ROOT = "https://usd-beacom-catalog-api.rmwinslow.workers.dev/api";
+    const API_ROOT = resolveApiRoot();
+    const PARALLEL_PAGE_LIMIT = 5;
 
-    const form = document.getElementById("search-form");
-    const termOptions = document.getElementById("term-options");
+    const BEACOM_SUBJECTS = new Set([
+      "ACCT", "BADM", "BLAW", "DSCI", "ECON", "EMBA",
+      "ENTR", "FIN", "HRM", "HSAD", "MGMT", "MKTG"
+    ]);
+    const SUBJECT_PRESETS = {
+      beacom: BEACOM_SUBJECTS,
+      "econ-dsci": new Set(["ECON", "DSCI"]),
+      "acct-fin": new Set(["ACCT", "FIN"]),
+      emm: new Set(["BADM", "BLAW", "ENTR", "HRM", "MGMT", "MKTG"]),
+      hsad: new Set(["HSAD"])
+    };
+    const FALLBACK_SUBJECT_NAMES = {
+      ACCT: "Accounting",
+      BADM: "Business Administration",
+      BLAW: "Business Law",
+      DSCI: "Decision Sciences",
+      ECON: "Economics",
+      EMBA: "Executive MBA",
+      ENTR: "Entrepreneurship",
+      FIN: "Finance",
+      HRM: "Human Resource Management",
+      HSAD: "Health Services Administration",
+      MGMT: "Management",
+      MKTG: "Marketing"
+    };
+    const DELIVERY_LABELS = {
+      "face-to-face": "Face-to-Face",
+      online: "Online / Virtual",
+      hybrid: "Hybrid / HyFlex",
+      other: "Other"
+    };
+    const FILTER_ORDER = ["subject", "instructor", "course", "location", "delivery"];
+    const FILTER_TITLES = {
+      subject: "Filter by Subject",
+      instructor: "Filter by Instructor",
+      course: "Filter by Course, Title, or CRN",
+      location: "Filter by Building or Room",
+      delivery: "Filter by Delivery Type"
+    };
+    const DEFAULT_VISIBLE_COLUMNS = new Set([
+      "1", "2", "3", "4", "5", "6", "7", "8", "10", "11", "12", "13"
+    ]);
+
+    // DOM references
+    const stepSemesters = document.getElementById("step-semesters");
     const termsStatus = document.getElementById("terms-status");
-    const instructorInput = document.getElementById("instructor");
-    const searchButton = document.getElementById("search-button");
-    const status = document.getElementById("status");
-    const warning = document.getElementById("warning");
-    const columnFilter = document.getElementById("column-filter");
-    const resultsTable = document.getElementById("results-table");
+    const recentTermsEl = document.getElementById("recent-terms");
+    const olderTermsDetails = document.getElementById("older-terms-details");
+    const olderTermsSummary = document.getElementById("older-terms-summary");
+    const olderTermsEl = document.getElementById("older-terms");
+    const step1Error = document.getElementById("step1-error");
+    const nextStepButton = document.getElementById("next-step-button");
+    const clearTermsButton = document.getElementById("clear-terms-button");
+    const preloadHint = document.getElementById("preload-hint");
+
+    const summaryStack = document.getElementById("summary-stack");
+    const filterToolbar = document.getElementById("filter-toolbar");
+    const runSearchButton = document.getElementById("run-search-button");
+    const showAllButton = document.getElementById("show-all-button");
+
+    const filterEditorForm = document.getElementById("filter-editor-form");
+    const filterEditorLegend = document.getElementById("filter-editor-legend");
+    const editorError = document.getElementById("editor-error");
+    const editorDoneButton = document.getElementById("editor-done-button");
+    const editorCancelButton = document.getElementById("editor-cancel-button");
+    const editorPanes = {
+      subject: document.getElementById("editor-subject"),
+      instructor: document.getElementById("editor-instructor"),
+      course: document.getElementById("editor-course"),
+      location: document.getElementById("editor-location"),
+      delivery: document.getElementById("editor-delivery")
+    };
+
+    const subjectFilterInput = document.getElementById("subject-filter-input");
+    const subjectPickerNote = document.getElementById("subject-picker-note");
+    const subjectListEl = document.getElementById("subject-list");
+    const instructorInput = document.getElementById("instructor-input");
+    const instructorSuggestions = document.getElementById("instructor-suggestions");
+    const courseInput = document.getElementById("course-input");
+    const locationInput = document.getElementById("location-input");
+    const buildingSuggestions = document.getElementById("building-suggestions");
+    const deliveryCheckboxes = document.getElementById("delivery-checkboxes");
+
+    const loadProgressBox = document.getElementById("load-progress");
+    const loadProgressText = document.getElementById("load-progress-text");
+    const loadProgressBar = document.getElementById("load-progress-bar");
+    const statusEl = document.getElementById("status");
+    const warningEl = document.getElementById("warning");
+
+    const resultsSection = document.getElementById("results-section");
     const resultsCaption = document.getElementById("results-caption");
+    const toggleColumnsButton = document.getElementById("toggle-columns-button");
+    const columnsPanel = document.getElementById("columns-panel");
+    const columnFilter = document.getElementById("column-filter");
+    const columnStyleEl = document.getElementById("column-visibility-style");
+    const doneColumnsButton = document.getElementById("done-columns-button");
+    const defaultColumnsButton = document.getElementById("default-columns-button");
+    const allColumnsButton = document.getElementById("all-columns-button");
+    const resultsTable = document.getElementById("results-table");
     const resultsBody = document.getElementById("results-body");
     const entityDecoder = document.createElement("textarea");
-    const listedSubjects = new Set(Array.from(
-      form.querySelectorAll('input[name="subject"]'),
-      (checkbox) => checkbox.value
-    ).filter((subject) => subject !== OTHER_SUBJECT));
+
+    // Application state
+    let availableTerms = [];
+    const termInfoByCode = new Map();
+    const termCheckboxes = new Map();
+    const termMetaEls = new Map();
+    const termLoads = new Map(); // code -> { status, loaded, total, rows, error, promise }
+
+    let semestersConfirmed = false;
+    let editingSemesters = true;
+    let editingFilter = null; // null | "subject" | "instructor" | "course" | "location" | "delivery"
+    let hasSearched = false;
+    let draftSubjectSet = new Set();
+
+    // Active committed filters
+    const activeFilters = {
+      subject: null,    // null | Set<string>
+      instructor: null, // null | string
+      course: null,     // null | string
+      location: null,   // null | string
+      delivery: null    // null | Set<string>
+    };
+
+    let pendingSearch = false;
+    let lastDisplayedRows = [];
+    let lastTotalLoadedCount = 0;
+    let lastSearchedTermLabels = [];
+    let currentSort = { key: null, dir: "asc" };
+
+    function resolveApiRoot() {
+      const host = window.location.hostname;
+      if (host === "127.0.0.1" || host === "localhost" || window.location.protocol === "file:") {
+        const override = new URLSearchParams(window.location.search).get("api");
+        if (override) {
+          return override.replace(/\/+$/, "");
+        }
+      }
+      return DEFAULT_API_ROOT;
+    }
+
+    function decodeText(value) {
+      if (value == null) {
+        return "";
+      }
+      const text = String(value);
+      if (!text.includes("&")) {
+        return text;
+      }
+      entityDecoder.innerHTML = text;
+      return entityDecoder.value;
+    }
 
     async function getJson(url) {
       const response = await fetch(url, { cache: "no-store" });
       let payload;
-
       try {
         payload = await response.json();
       } catch (error) {
         throw new Error(`The course service returned HTTP ${response.status}.`);
       }
-
       if (!response.ok) {
         throw new Error(payload.error || `The course service returned HTTP ${response.status}.`);
       }
       return payload;
-    }
-
-    function renderTerms(terms) {
-      termOptions.replaceChildren();
-
-      for (const [index, term] of terms.entries()) {
-        const line = document.createElement("div");
-        const checkbox = document.createElement("input");
-        const label = document.createElement("label");
-        const description = term.description.replace(/\s*\(View Only\)\s*$/, "");
-
-        checkbox.type = "checkbox";
-        checkbox.name = "term";
-        checkbox.value = term.code;
-        checkbox.id = `term-${term.code}`;
-        checkbox.dataset.description = description;
-        checkbox.checked = index < 2;
-
-        label.htmlFor = checkbox.id;
-        label.textContent = description;
-
-        line.append(checkbox, " ", label);
-        termOptions.appendChild(line);
-      }
-
-      termsStatus.textContent = terms.length
-        ? ""
-        : "No semesters were returned by SDBOR.";
-    }
-
-    function setCheckboxes(name, checked) {
-      for (const checkbox of form.querySelectorAll(`input[name="${name}"]`)) {
-        checkbox.checked = checked;
-      }
-    }
-
-    async function loadTerms() {
-      try {
-        const terms = await getJson(`${API_ROOT}/terms`);
-        renderTerms(terms);
-      } catch (error) {
-        termsStatus.textContent = `Could not load semesters: ${error.message}`;
-        searchButton.disabled = true;
-      }
     }
 
     async function mapWithLimit(values, limit, callback) {
@@ -438,12 +967,246 @@ redirect_from:
         }
       }
 
-      const workers = Array.from(
-        { length: Math.min(limit, values.length) },
-        () => worker()
-      );
-      await Promise.all(workers);
+      const count = Math.min(limit, values.length);
+      await Promise.all(Array.from({ length: count }, () => worker()));
       return results;
+    }
+
+    function currentTermGuess() {
+      const now = new Date();
+      const year = now.getFullYear();
+      const month = now.getMonth();
+      if (month <= 4) {
+        return { code: `${year}10`, ayStart: year - 1 };
+      }
+      if (month <= 6) {
+        return { code: `${year}50`, ayStart: year - 1 };
+      }
+      return { code: `${year}80`, ayStart: year };
+    }
+
+    function termAcademicSlot(termCode) {
+      const year = Number(termCode.slice(0, 4));
+      const suffix = termCode.slice(4, 6);
+      if (suffix === "80") {
+        return { ayStart: year, slot: 0 };
+      }
+      if (suffix === "10") {
+        return { ayStart: year - 1, slot: 1 };
+      }
+      if (suffix === "50") {
+        return { ayStart: year - 1, slot: 2 };
+      }
+      return { ayStart: year, slot: 3 };
+    }
+
+    function formatAcademicYear(ayStart) {
+      return `${ayStart}\u2013${String(ayStart + 1).slice(-2)}`;
+    }
+
+    function cleanTermDescription(description) {
+      return String(description || "").replace(/\s*\(View Only\)\s*$/, "").trim();
+    }
+
+    function renderAcademicYearRows(container, groups) {
+      container.replaceChildren();
+
+      for (const group of groups) {
+        const labelEl = document.createElement("div");
+        labelEl.className = "ay-label";
+        labelEl.textContent = formatAcademicYear(group.ayStart);
+        container.appendChild(labelEl);
+
+        for (let slot = 0; slot < 3; slot += 1) {
+          const cell = document.createElement("div");
+          cell.className = "term-cell";
+          const term = group.slots[slot];
+          if (term) {
+            const checkbox = document.createElement("input");
+            checkbox.type = "checkbox";
+            checkbox.name = "term";
+            checkbox.value = term.code;
+            checkbox.id = `term-${term.code}`;
+
+            const label = document.createElement("label");
+            label.htmlFor = checkbox.id;
+            label.textContent = term.label;
+
+            const meta = document.createElement("span");
+            meta.className = "term-meta";
+
+            checkbox.addEventListener("change", () => {
+              step1Error.textContent = "";
+              if (checkbox.checked) {
+                ensureTermLoaded(term.code);
+              }
+              refreshTermUI();
+            });
+
+            termCheckboxes.set(term.code, checkbox);
+            termMetaEls.set(term.code, meta);
+            cell.append(checkbox, label, meta);
+          }
+          container.appendChild(cell);
+        }
+      }
+    }
+
+    function renderTerms(rawTerms) {
+      availableTerms = rawTerms.map((term) => ({
+        code: String(term.code),
+        label: cleanTermDescription(term.description)
+      }));
+      termInfoByCode.clear();
+      termCheckboxes.clear();
+      termMetaEls.clear();
+
+      const groupsByAy = new Map();
+      for (const term of availableTerms) {
+        termInfoByCode.set(term.code, term);
+        const { ayStart, slot } = termAcademicSlot(term.code);
+        if (!groupsByAy.has(ayStart)) {
+          groupsByAy.set(ayStart, { ayStart, slots: [null, null, null] });
+        }
+        if (slot < 3) {
+          groupsByAy.get(ayStart).slots[slot] = term;
+        }
+      }
+
+      const sortedGroups = Array.from(groupsByAy.values()).sort(
+        (a, b) => b.ayStart - a.ayStart
+      );
+      const { code: guessedCurrentCode, ayStart: currentAy } = currentTermGuess();
+      const recentGroups = sortedGroups.filter((group) => group.ayStart >= currentAy - 1);
+      const olderGroups = sortedGroups.filter((group) => group.ayStart < currentAy - 1);
+
+      renderAcademicYearRows(recentTermsEl, recentGroups);
+
+      if (olderGroups.length) {
+        const minAy = olderGroups[olderGroups.length - 1].ayStart;
+        const maxAy = olderGroups[0].ayStart + 1;
+        olderTermsSummary.textContent = `Older semesters (${minAy}\u2013${maxAy})`;
+        renderAcademicYearRows(olderTermsEl, olderGroups);
+        olderTermsDetails.classList.remove("hidden");
+      } else {
+        olderTermsDetails.classList.add("hidden");
+      }
+
+      termsStatus.textContent = availableTerms.length
+        ? ""
+        : "No semesters were returned by SDBOR.";
+
+      const defaultCode = termCheckboxes.has(guessedCurrentCode)
+        ? guessedCurrentCode
+        : availableTerms[0]?.code;
+      if (defaultCode && termCheckboxes.has(defaultCode)) {
+        termCheckboxes.get(defaultCode).checked = true;
+        ensureTermLoaded(defaultCode);
+      }
+
+      refreshTermUI();
+    }
+
+    function selectedTermCodes() {
+      const codes = [];
+      for (const term of availableTerms) {
+        const cb = termCheckboxes.get(term.code);
+        if (cb && cb.checked) {
+          codes.push(term.code);
+        }
+      }
+      return codes;
+    }
+
+    function ensureTermLoaded(termCode, forceRetry = false) {
+      const existing = termLoads.get(termCode);
+      if (existing && (existing.status === "loading" || existing.status === "done") && !forceRetry) {
+        return existing.promise;
+      }
+
+      const state = {
+        status: "loading",
+        loaded: 0,
+        total: null,
+        rows: [],
+        error: null,
+        promise: null
+      };
+      termLoads.set(termCode, state);
+      refreshTermUI();
+
+      state.promise = (async () => {
+        try {
+          const firstPage = await getJson(
+            `${API_ROOT}/usd?term=${encodeURIComponent(termCode)}&offset=0`
+          );
+          const total = Number(firstPage.totalCount) || 0;
+          const firstBatch = Array.isArray(firstPage.data) ? firstPage.data : [];
+          state.total = total;
+          state.loaded = firstBatch.length;
+          refreshTermUI();
+
+          const allPages = [firstBatch];
+          if (firstBatch.length < total && firstBatch.length > 0) {
+            const step = firstBatch.length;
+            const offsets = [];
+            for (let off = step; off < total; off += step) {
+              offsets.push(off);
+            }
+
+            const remaining = await mapWithLimit(
+              offsets,
+              PARALLEL_PAGE_LIMIT,
+              async (offset) => {
+                const page = await getJson(
+                  `${API_ROOT}/usd?term=${encodeURIComponent(termCode)}&offset=${offset}`
+                );
+                const batch = Array.isArray(page.data) ? page.data : [];
+                state.loaded += batch.length;
+                refreshTermUI();
+                return batch;
+              }
+            );
+            for (const batch of remaining) {
+              allPages.push(batch);
+            }
+          }
+
+          const seen = new Set();
+          const normalized = [];
+          for (const batch of allPages) {
+            for (const section of batch) {
+              const crn = section.courseReferenceNumber || "";
+              const key = crn ? `${termCode}:${crn}` : `${termCode}:idx:${normalized.length}`;
+              if (seen.has(key)) {
+                continue;
+              }
+              seen.add(key);
+              normalized.push(normalizeSection(section, termCode));
+            }
+          }
+
+          state.rows = normalized;
+          state.loaded = normalized.length;
+          state.total = total || normalized.length;
+          state.status = "done";
+          refreshTermUI();
+          refreshAutocompleteLists();
+          if (editingFilter === "subject") {
+            rebuildSubjectList();
+          }
+          checkPendingSearch();
+          return state;
+        } catch (error) {
+          state.status = "error";
+          state.error = error.message || "Failed to load semester.";
+          refreshTermUI();
+          checkPendingSearch();
+          return state;
+        }
+      })();
+
+      return state.promise;
     }
 
     function unique(values) {
@@ -453,29 +1216,28 @@ redirect_from:
     function timeParts(value) {
       const text = value == null ? "" : String(value).trim();
       if (!/^\d{4}$/.test(text)) {
-        return { text, period: "" };
+        return { text, period: "", minutes: 9999 };
       }
       const hour = Number(text.slice(0, 2));
-      const minute = text.slice(2);
+      const minute = Number(text.slice(2));
       return {
-        text: `${hour % 12 || 12}:${minute}`,
-        period: hour < 12 ? "AM" : "PM"
+        text: `${hour % 12 || 12}:${text.slice(2)}`,
+        period: hour < 12 ? "AM" : "PM",
+        minutes: hour * 60 + minute
       };
     }
 
     function formatTimeRange(beginValue, endValue) {
       const begin = timeParts(beginValue);
       const end = timeParts(endValue);
-
       if (!begin.text || !end.text) {
         const available = begin.text ? begin : end;
         return [available.text, available.period].filter(Boolean).join(" ");
       }
-
-      const finalPeriod = begin.period && begin.period === end.period
-        ? ` ${end.period}`
-        : "";
-      return `${begin.text}-${end.text}${finalPeriod}`;
+      if (begin.period && begin.period === end.period) {
+        return `${begin.text}-${end.text} ${end.period}`;
+      }
+      return `${begin.text} ${begin.period}-${end.text} ${end.period}`.trim();
     }
 
     function formatDays(meeting) {
@@ -490,182 +1252,1071 @@ redirect_from:
       ];
       return days
         .filter(([field]) => meeting[field])
-        .map(([, abbreviation]) => abbreviation)
+        .map(([, abbr]) => abbr)
         .join(" ");
     }
 
-    function meetingValues(course) {
-      const meetings = (course.meetingsFaculty || [])
-        .map((record) => record.meetingTime || {})
-        .filter((meeting) => Object.keys(meeting).length);
-
-      return {
-        days: unique(meetings.map(formatDays)),
-        times: unique(meetings.map((meeting) =>
-          formatTimeRange(meeting.beginTime, meeting.endTime)
-        )),
-        startDates: unique(meetings.map((meeting) => meeting.startDate)),
-        endDates: unique(meetings.map((meeting) => meeting.endDate)),
-        buildings: unique(meetings.map((meeting) =>
-          meeting.buildingDescription || meeting.building || ""
-        )),
-        rooms: unique(meetings.map((meeting) => meeting.room))
-      };
-    }
-
-    function creditText(course) {
-      if (course.creditHours != null) {
-        return String(course.creditHours);
+    function creditText(section) {
+      if (section.creditHours != null) {
+        return String(section.creditHours);
       }
-      const low = course.creditHourLow;
-      const high = course.creditHourHigh;
+      const low = section.creditHourLow;
+      const high = section.creditHourHigh;
       if (low == null && high == null) {
         return "";
       }
-      return low === high ? String(low) : [low, high].filter((value) => value != null).join("-");
+      return low === high ? String(low) : [low, high].filter((v) => v != null).join("-");
     }
 
-    function appendCell(row, value) {
-      const cell = document.createElement("td");
-      entityDecoder.innerHTML = value == null ? "" : String(value);
-      cell.textContent = entityDecoder.value;
-      row.appendChild(cell);
+    function instructorKey(member) {
+      const email = (member.emailAddress || "").trim().toLowerCase();
+      if (email) {
+        return `email:${email}`;
+      }
+      const name = decodeText(member.displayName).trim().toLowerCase();
+      return name ? `name:${name}` : "";
+    }
+
+    function normalizeSection(raw, fallbackTermCode) {
+      const termCode = raw.term || fallbackTermCode;
+      const termDesc = decodeText(raw.termDesc || termInfoByCode.get(termCode)?.label || termCode);
+      const subject = decodeText(raw.subject).trim();
+      const subjectDesc = decodeText(raw.subjectDescription).trim();
+      const courseNum = decodeText(raw.courseDisplay || raw.courseNumber).trim();
+      const courseCode = `${subject} ${courseNum}`.trim();
+      const sectionNum = decodeText(raw.sequenceNumber).trim();
+      const crn = decodeText(raw.courseReferenceNumber).trim();
+      const title = decodeText(raw.courseTitle).trim();
+      const credits = creditText(raw);
+      const creditsSort = raw.creditHours != null
+        ? Number(raw.creditHours)
+        : (raw.creditHourLow != null ? Number(raw.creditHourLow) : -1);
+
+      const facultyList = Array.isArray(raw.faculty) ? raw.faculty : [];
+      const instructorNames = unique(facultyList.map((m) => decodeText(m.displayName).trim()));
+      const instructorKeys = unique(facultyList.map(instructorKey));
+      const instructorSearch = facultyList
+        .map((m) => `${decodeText(m.displayName)} ${m.emailAddress || ""}`)
+        .join(" ")
+        .toLowerCase();
+
+      const meetings = (Array.isArray(raw.meetingsFaculty) ? raw.meetingsFaculty : [])
+        .map((rec) => rec && rec.meetingTime ? rec.meetingTime : null)
+        .filter(Boolean);
+      const daysText = unique(meetings.map(formatDays)).join("; ");
+      const timesText = unique(meetings.map((m) => formatTimeRange(m.beginTime, m.endTime))).join("; ");
+      const firstBeginMinutes = meetings.reduce((min, m) => {
+        const mins = timeParts(m.beginTime).minutes;
+        return mins < min ? mins : min;
+      }, 9999);
+      const buildingCodes = unique(meetings.map((m) => decodeText(m.building).trim()));
+      const buildingNames = unique(
+        meetings.map((m) => decodeText(m.buildingDescription || m.building).trim())
+      );
+      const rooms = unique(meetings.map((m) => decodeText(m.room).trim()));
+      const startDates = unique(meetings.map((m) => decodeText(m.startDate).trim())).join("; ");
+      const endDates = unique(meetings.map((m) => decodeText(m.endDate).trim())).join("; ");
+
+      const typeText = decodeText(raw.scheduleTypeDescription).trim();
+      const methodText = decodeText(raw.instructionalMethodDescription).trim();
+      const enrollmentText = raw.enrollment == null && raw.maximumEnrollment == null
+        ? ""
+        : `${raw.enrollment ?? ""} / ${raw.maximumEnrollment ?? ""}`;
+      const enrollmentSort = raw.enrollment != null ? Number(raw.enrollment) : -1;
+
+      const buildingText = buildingNames.join("; ");
+      const roomText = rooms.join("; ");
+      const locationSearch = `${buildingCodes.join(" ")} ${buildingText} ${roomText}`.toLowerCase();
+      const courseSearch = `${courseCode} ${subject}${courseNum} ${title} ${crn}`.toLowerCase();
+
+      return {
+        termCode,
+        termDesc,
+        subject,
+        subjectDesc,
+        courseCode,
+        sectionNum,
+        crn,
+        title,
+        credits,
+        creditsSort,
+        instructorNames,
+        instructorText: instructorNames.join("; "),
+        instructorKeys,
+        instructorSearch,
+        typeText,
+        typeLower: typeText.toLowerCase(),
+        methodText,
+        daysText,
+        timesText,
+        firstBeginMinutes,
+        buildingCodes,
+        buildingNames,
+        buildingText,
+        roomText,
+        locationSearch,
+        courseSearch,
+        enrollmentText,
+        enrollmentSort,
+        startDates,
+        endDates
+      };
+    }
+
+    function refreshAutocompleteLists() {
+      const selected = selectedTermCodes();
+      const instructors = new Set();
+      const buildings = new Set();
+      for (const code of selected) {
+        const state = termLoads.get(code);
+        if (!state || state.status !== "done") {
+          continue;
+        }
+        for (const row of state.rows) {
+          for (const name of row.instructorNames) {
+            instructors.add(name);
+          }
+          for (const b of row.buildingNames) {
+            buildings.add(b);
+          }
+        }
+      }
+
+      instructorSuggestions.replaceChildren();
+      const instFrag = document.createDocumentFragment();
+      for (const name of Array.from(instructors).sort((a, b) => a.localeCompare(b))) {
+        const opt = document.createElement("option");
+        opt.value = name;
+        instFrag.appendChild(opt);
+      }
+      instructorSuggestions.appendChild(instFrag);
+
+      buildingSuggestions.replaceChildren();
+      const bldgFrag = document.createDocumentFragment();
+      for (const name of Array.from(buildings).sort((a, b) => a.localeCompare(b))) {
+        const opt = document.createElement("option");
+        opt.value = name;
+        bldgFrag.appendChild(opt);
+      }
+      buildingSuggestions.appendChild(bldgFrag);
+    }
+
+    function formatTermProgress(state) {
+      if (!state) {
+        return "";
+      }
+      if (state.status === "loading") {
+        return state.total != null
+          ? `loading ${state.loaded.toLocaleString()}/${state.total.toLocaleString()}...`
+          : "loading...";
+      }
+      if (state.status === "done") {
+        return `${state.rows.length.toLocaleString()}`;
+      }
+      if (state.status === "error") {
+        return "failed";
+      }
+      return "";
+    }
+
+    function formatFilterValue(kind) {
+      const value = activeFilters[kind];
+      if (!value) {
+        return "";
+      }
+      if (kind === "subject") {
+        const sorted = Array.from(value).sort((a, b) => a.localeCompare(b));
+        if (sorted.length <= 8) {
+          return sorted.join(", ");
+        }
+        return `${sorted.slice(0, 8).join(", ")} (+${sorted.length - 8} more)`;
+      }
+      if (kind === "delivery") {
+        return Array.from(value)
+          .map((code) => DELIVERY_LABELS[code] || code)
+          .join(", ");
+      }
+      return `"${value}"`;
+    }
+
+    function filterBlockLabel(kind) {
+      const map = {
+        subject: "Subject:",
+        instructor: "Instructor:",
+        course: "Course / CRN:",
+        location: "Building / Room:",
+        delivery: "Delivery:"
+      };
+      return map[kind] || "Filter:";
+    }
+
+    function renderSummaryStack() {
+      summaryStack.replaceChildren();
+
+      // 1. Semesters summary block (shown whenever Step 1 is confirmed and not currently open)
+      if (semestersConfirmed && !editingSemesters) {
+        const selected = selectedTermCodes();
+        const block = document.createElement("div");
+        block.className = "summary-block";
+
+        const main = document.createElement("div");
+        main.className = "summary-block-main";
+
+        const label = document.createElement("span");
+        label.className = "summary-label";
+        label.textContent = selected.length === 1 ? "Semester:" : "Semesters:";
+        main.appendChild(label);
+
+        selected.forEach((code, idx) => {
+          if (idx > 0) {
+            const sep = document.createElement("span");
+            sep.className = "summary-sep";
+            sep.textContent = "\u00B7";
+            main.appendChild(sep);
+          }
+          const term = termInfoByCode.get(code);
+          const state = termLoads.get(code);
+          const item = document.createElement("span");
+          item.className = "summary-item";
+          item.append(document.createTextNode(term ? term.label : code));
+
+          if (state) {
+            const meta = document.createElement("span");
+            meta.className = "term-meta";
+            if (state.status === "loading") {
+              meta.classList.add("loading");
+              meta.textContent = `(${formatTermProgress(state)})`;
+            } else if (state.status === "done") {
+              meta.textContent = `(${state.rows.length.toLocaleString()})`;
+            } else if (state.status === "error") {
+              meta.classList.add("error");
+              meta.textContent = "(failed)";
+            }
+            item.append(meta);
+
+            if (state.status === "error") {
+              const retryBtn = document.createElement("button");
+              retryBtn.type = "button";
+              retryBtn.className = "small";
+              retryBtn.textContent = "Retry";
+              retryBtn.style.marginLeft = "4px";
+              retryBtn.addEventListener("click", () => {
+                ensureTermLoaded(code, true);
+              });
+              item.append(retryBtn);
+            }
+          }
+          main.appendChild(item);
+        });
+
+        const actions = document.createElement("div");
+        actions.className = "summary-block-actions";
+        const changeBtn = document.createElement("button");
+        changeBtn.type = "button";
+        changeBtn.className = "small";
+        changeBtn.textContent = "Change";
+        changeBtn.addEventListener("click", () => {
+          editingFilter = null;
+          editingSemesters = true;
+          renderWorkflow();
+        });
+        actions.appendChild(changeBtn);
+
+        block.append(main, actions);
+        summaryStack.appendChild(block);
+      }
+
+      // 2. One summary block per active filter (unless currently being edited)
+      if (semestersConfirmed) {
+        for (const kind of FILTER_ORDER) {
+          if (!activeFilters[kind] || editingFilter === kind) {
+            continue;
+          }
+          const block = document.createElement("div");
+          block.className = "summary-block";
+
+          const main = document.createElement("div");
+          main.className = "summary-block-main";
+
+          const label = document.createElement("span");
+          label.className = "summary-label";
+          label.textContent = filterBlockLabel(kind);
+          main.appendChild(label);
+
+          const val = document.createElement("span");
+          val.textContent = formatFilterValue(kind);
+          main.appendChild(val);
+
+          const actions = document.createElement("div");
+          actions.className = "summary-block-actions";
+
+          const changeBtn = document.createElement("button");
+          changeBtn.type = "button";
+          changeBtn.className = "small";
+          changeBtn.textContent = "Change";
+          changeBtn.addEventListener("click", () => {
+            openFilterEditor(kind);
+          });
+
+          const removeBtn = document.createElement("button");
+          removeBtn.type = "button";
+          removeBtn.className = "remove-btn";
+          removeBtn.title = `Remove ${kind} filter`;
+          removeBtn.setAttribute("aria-label", `Remove ${kind} filter`);
+          removeBtn.textContent = "\u00D7";
+          removeBtn.addEventListener("click", () => {
+            activeFilters[kind] = null;
+            renderWorkflow();
+            if (hasSearched) {
+              triggerSearch();
+            }
+          });
+
+          actions.append(changeBtn, removeBtn);
+          block.append(main, actions);
+          summaryStack.appendChild(block);
+        }
+      }
+    }
+
+    function refreshTermUI() {
+      const selected = selectedTermCodes();
+
+      for (const term of availableTerms) {
+        const meta = termMetaEls.get(term.code);
+        const cb = termCheckboxes.get(term.code);
+        if (!meta || !cb) {
+          continue;
+        }
+        const state = termLoads.get(term.code);
+        meta.className = "term-meta";
+        if (!state || (!cb.checked && state.status === "loading")) {
+          meta.textContent = "";
+        } else if (state.status === "loading") {
+          meta.classList.add("loading");
+          meta.textContent = `(${formatTermProgress(state)})`;
+        } else if (state.status === "done") {
+          meta.textContent = cb.checked ? `(${state.rows.length.toLocaleString()})` : "(cached)";
+        } else if (state.status === "error") {
+          meta.classList.add("error");
+          meta.textContent = "(failed)";
+        }
+      }
+
+      const loadingSelected = selected.filter((c) => termLoads.get(c)?.status === "loading");
+      if (loadingSelected.length) {
+        preloadHint.textContent = "Loading selected semesters in the background...";
+      } else if (selected.length) {
+        const totalRows = selected.reduce(
+          (sum, c) => sum + (termLoads.get(c)?.rows.length || 0),
+          0
+        );
+        preloadHint.textContent = totalRows
+          ? `${totalRows.toLocaleString()} sections ready.`
+          : "";
+      } else {
+        preloadHint.textContent = "";
+      }
+
+      renderSummaryStack();
+      updatePendingProgressUI();
+    }
+
+    function updatePendingProgressUI() {
+      if (!pendingSearch) {
+        loadProgressBox.classList.add("hidden");
+        return;
+      }
+      const selected = selectedTermCodes();
+      const states = selected.map((code) => ({
+        code,
+        label: termInfoByCode.get(code)?.label || code,
+        state: termLoads.get(code)
+      }));
+      const stillLoading = states.filter((item) => !item.state || item.state.status === "loading");
+      if (!stillLoading.length) {
+        loadProgressBox.classList.add("hidden");
+        return;
+      }
+
+      let loadedSum = 0;
+      let totalSum = 0;
+      let hasKnownTotal = false;
+      const parts = [];
+
+      for (const item of stillLoading) {
+        const st = item.state;
+        if (st && st.total != null) {
+          hasKnownTotal = true;
+          loadedSum += st.loaded;
+          totalSum += st.total;
+          parts.push(`${item.label}: ${st.loaded.toLocaleString()} / ${st.total.toLocaleString()}`);
+        } else {
+          parts.push(`${item.label}: starting...`);
+        }
+      }
+
+      loadProgressText.textContent = `Fetching semesters (${parts.join(" | ")}). Results will appear automatically when ready.`;
+      if (hasKnownTotal && totalSum > 0) {
+        loadProgressBar.max = totalSum;
+        loadProgressBar.value = Math.min(loadedSum, totalSum);
+      } else {
+        loadProgressBar.removeAttribute("value");
+      }
+      loadProgressBox.classList.remove("hidden");
+    }
+
+    function renderWorkflow() {
+      // Semesters panel
+      stepSemesters.classList.toggle("hidden", !editingSemesters);
+      nextStepButton.textContent = hasSearched
+        ? "Apply semesters"
+        : (semestersConfirmed ? "Done" : "Next \u2192");
+
+      // Summary blocks
+      renderSummaryStack();
+
+      // Single-filter editor
+      const showEditor = semestersConfirmed && !editingSemesters && editingFilter !== null;
+      filterEditorForm.classList.toggle("hidden", !showEditor);
+      if (showEditor) {
+        filterEditorLegend.textContent = FILTER_TITLES[editingFilter] || "Filter";
+        for (const kind of FILTER_ORDER) {
+          editorPanes[kind].classList.toggle("hidden", kind !== editingFilter);
+        }
+        editorDoneButton.textContent = activeFilters[editingFilter] ? "Update filter" : "Add filter";
+      }
+
+      // Filter toolbar (shown whenever Step 1 is confirmed and no panel is open, or right below editor)
+      const showToolbar = semestersConfirmed && !editingSemesters;
+      filterToolbar.classList.toggle("hidden", !showToolbar);
+      if (showToolbar) {
+        for (const btn of filterToolbar.querySelectorAll("button[data-add-filter]")) {
+          const kind = btn.dataset.addFilter;
+          const alreadyActive = Boolean(activeFilters[kind]) || editingFilter === kind;
+          btn.disabled = alreadyActive;
+        }
+        const hasAnyFilter = FILTER_ORDER.some((k) => Boolean(activeFilters[k]));
+        runSearchButton.classList.toggle("hidden", !hasAnyFilter && !hasSearched);
+        showAllButton.classList.toggle("primary", !hasAnyFilter && !hasSearched);
+      }
+    }
+
+    function openFilterEditor(kind) {
+      editingSemesters = false;
+      editingFilter = kind;
+      editorError.textContent = "";
+
+      if (kind === "subject") {
+        draftSubjectSet = new Set(activeFilters.subject || []);
+        subjectFilterInput.value = "";
+        updateSubjectPresetButtons();
+        rebuildSubjectList();
+      } else if (kind === "instructor") {
+        instructorInput.value = activeFilters.instructor || "";
+      } else if (kind === "course") {
+        courseInput.value = activeFilters.course || "";
+      } else if (kind === "location") {
+        locationInput.value = activeFilters.location || "";
+        updateLocationPresetButtons();
+      } else if (kind === "delivery") {
+        const existing = activeFilters.delivery || new Set();
+        for (const cb of deliveryCheckboxes.querySelectorAll('input[type="checkbox"]')) {
+          cb.checked = existing.has(cb.value);
+        }
+      }
+
+      renderWorkflow();
+
+      if (kind === "instructor") {
+        instructorInput.focus();
+      } else if (kind === "course") {
+        courseInput.focus();
+      } else if (kind === "location") {
+        locationInput.focus();
+      }
+    }
+
+    function commitCurrentEditor() {
+      if (!editingFilter) {
+        return true;
+      }
+      editorError.textContent = "";
+
+      if (editingFilter === "subject") {
+        if (!draftSubjectSet.size) {
+          editorError.textContent = "Select at least one subject or preset.";
+          return false;
+        }
+        activeFilters.subject = new Set(draftSubjectSet);
+      } else if (editingFilter === "instructor") {
+        const val = instructorInput.value.trim();
+        if (!val) {
+          editorError.textContent = "Enter an instructor name or email.";
+          return false;
+        }
+        activeFilters.instructor = val;
+      } else if (editingFilter === "course") {
+        const val = courseInput.value.trim();
+        if (!val) {
+          editorError.textContent = "Enter a course code, title keyword, or CRN.";
+          return false;
+        }
+        activeFilters.course = val;
+      } else if (editingFilter === "location") {
+        const val = locationInput.value.trim();
+        if (!val) {
+          editorError.textContent = "Enter a building name, code, or room number.";
+          return false;
+        }
+        activeFilters.location = val;
+      } else if (editingFilter === "delivery") {
+        const picked = new Set(
+          Array.from(deliveryCheckboxes.querySelectorAll('input[type="checkbox"]:checked'), (cb) => cb.value)
+        );
+        if (!picked.size) {
+          editorError.textContent = "Check at least one delivery type.";
+          return false;
+        }
+        activeFilters.delivery = picked;
+      }
+
+      editingFilter = null;
+      renderWorkflow();
+      return true;
+    }
+
+    function presetIsActive(presetName) {
+      const group = SUBJECT_PRESETS[presetName];
+      if (!group || !group.size) {
+        return false;
+      }
+      for (const code of group) {
+        if (!draftSubjectSet.has(code)) {
+          return false;
+        }
+      }
+      return true;
+    }
+
+    function updateSubjectPresetButtons() {
+      for (const btn of filterEditorForm.querySelectorAll("button[data-subject-preset]")) {
+        btn.setAttribute("aria-pressed", String(presetIsActive(btn.dataset.subjectPreset)));
+      }
+    }
+
+    function updateLocationPresetButtons() {
+      const current = locationInput.value.trim().toLowerCase();
+      for (const btn of filterEditorForm.querySelectorAll("button[data-location-preset]")) {
+        const target = (btn.dataset.locationPreset || "").toLowerCase();
+        btn.setAttribute("aria-pressed", String(Boolean(current && current === target)));
+      }
+    }
+
+    function rebuildSubjectList() {
+      const selected = selectedTermCodes();
+      const counts = new Map();
+      const names = new Map();
+      let anyLoaded = false;
+      let anyLoading = false;
+
+      for (const code of selected) {
+        const state = termLoads.get(code);
+        if (state && state.status === "done") {
+          anyLoaded = true;
+          for (const row of state.rows) {
+            if (!row.subject) {
+              continue;
+            }
+            counts.set(row.subject, (counts.get(row.subject) || 0) + 1);
+            if (!names.has(row.subject) && row.subjectDesc) {
+              names.set(row.subject, row.subjectDesc);
+            }
+          }
+        } else if (state && state.status === "loading") {
+          anyLoading = true;
+        }
+      }
+
+      if (!anyLoaded) {
+        for (const [code, desc] of Object.entries(FALLBACK_SUBJECT_NAMES)) {
+          names.set(code, desc);
+        }
+      }
+
+      const filterText = subjectFilterInput.value.trim().toLowerCase();
+      const sortedSubjects = Array.from(names.keys()).sort((a, b) => a.localeCompare(b));
+
+      subjectListEl.replaceChildren();
+      const frag = document.createDocumentFragment();
+      for (const code of sortedSubjects) {
+        const desc = names.get(code) || "";
+        if (
+          filterText &&
+          !code.toLowerCase().includes(filterText) &&
+          !desc.toLowerCase().includes(filterText)
+        ) {
+          continue;
+        }
+        const item = document.createElement("div");
+        item.className = "subject-item";
+
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.value = code;
+        checkbox.id = `subj-${code}`;
+        checkbox.checked = draftSubjectSet.has(code);
+        checkbox.addEventListener("change", () => {
+          editorError.textContent = "";
+          if (checkbox.checked) {
+            draftSubjectSet.add(code);
+          } else {
+            draftSubjectSet.delete(code);
+          }
+          updateSubjectPresetButtons();
+        });
+
+        const label = document.createElement("label");
+        label.htmlFor = checkbox.id;
+        label.title = desc ? `${code} - ${desc}` : code;
+        label.append(document.createTextNode(desc ? `${code} \u2014 ${desc}` : code));
+
+        if (counts.has(code)) {
+          const countSpan = document.createElement("span");
+          countSpan.className = "subject-count";
+          countSpan.textContent = ` (${counts.get(code)})`;
+          label.append(countSpan);
+        }
+
+        item.append(checkbox, label);
+        frag.appendChild(item);
+      }
+      subjectListEl.appendChild(frag);
+
+      if (!anyLoaded && anyLoading) {
+        subjectPickerNote.textContent = "Full USD subject list will appear once loading finishes.";
+      } else {
+        subjectPickerNote.textContent = "";
+      }
+      updateSubjectPresetButtons();
     }
 
     function updateColumnVisibility() {
-      for (const checkbox of columnFilter.querySelectorAll("input[data-column]")) {
-        const cells = resultsTable.querySelectorAll(
-          `tr > :nth-child(${checkbox.dataset.column})`
-        );
-        for (const cell of cells) {
-          cell.hidden = !checkbox.checked;
+      const hiddenRules = [];
+      let shown = 0;
+      let total = 0;
+      for (const cb of columnFilter.querySelectorAll("input[data-column]")) {
+        total += 1;
+        if (cb.checked) {
+          shown += 1;
+        } else {
+          hiddenRules.push(`#results-table tr > :nth-child(${cb.dataset.column}) { display: none; }`);
         }
       }
+      columnStyleEl.textContent = hiddenRules.join("\n");
+      toggleColumnsButton.textContent = `Columns (${shown}/${total})`;
     }
 
-    function renderCourses(courses) {
-      resultsBody.replaceChildren();
-
-      for (const course of courses) {
-        const meetings = meetingValues(course);
-        const faculty = course.faculty || [];
-        const instructors = unique(
-          faculty.map((instructor) => instructor.displayName)
-        );
-        const row = document.createElement("tr");
-
-        appendCell(row, course.termDesc);
-        appendCell(row, `${course.subject || ""} ${course.courseDisplay || course.courseNumber || ""}`.trim());
-        appendCell(row, course.sequenceNumber);
-        appendCell(row, course.courseReferenceNumber);
-        appendCell(row, course.courseTitle);
-        appendCell(row, creditText(course));
-        appendCell(row, instructors.join("; "));
-        appendCell(row, course.scheduleTypeDescription);
-        appendCell(row, course.instructionalMethodDescription);
-        appendCell(row, meetings.days.join("; "));
-        appendCell(row, meetings.times.join("; "));
-        appendCell(row, meetings.buildings.join("; "));
-        appendCell(row, meetings.rooms.join("; "));
-        appendCell(row, course.enrollment == null && course.maximumEnrollment == null
-          ? ""
-          : `${course.enrollment ?? ""} / ${course.maximumEnrollment ?? ""}`
-        );
-        appendCell(row, meetings.startDates.join("; "));
-        appendCell(row, meetings.endDates.join("; "));
-        resultsBody.appendChild(row);
+    function matchesDeliveryCategory(row, category) {
+      const t = row.typeLower;
+      if (category === "face-to-face") {
+        return t.includes("face-to-face") || t.includes("face to face");
       }
-
-      resultsCaption.textContent = `${courses.length} course result${courses.length === 1 ? "" : "s"} displayed`;
-      updateColumnVisibility();
-    }
-
-    form.addEventListener("submit", async (event) => {
-      event.preventDefault();
-
-      const selectedTerms = Array.from(
-        form.querySelectorAll('input[name="term"]:checked'),
-        (checkbox) => checkbox.value
+      if (category === "online") {
+        return t.includes("online") || t.includes("internet") || t.includes("virtual");
+      }
+      if (category === "hybrid") {
+        return t.includes("hybrid") || t.includes("hyflex");
+      }
+      return !(
+        t.includes("face-to-face") ||
+        t.includes("face to face") ||
+        t.includes("online") ||
+        t.includes("internet") ||
+        t.includes("virtual") ||
+        t.includes("hybrid") ||
+        t.includes("hyflex")
       );
-      const selectedSubjects = new Set(Array.from(
-        form.querySelectorAll('input[name="subject"]:checked'),
-        (checkbox) => checkbox.value
-      ));
-      const includeOtherSubjects = selectedSubjects.has(OTHER_SUBJECT);
-      const instructorQuery = instructorInput.value.trim();
+    }
 
-      if (!selectedTerms.length) {
-        status.textContent = "Select at least one semester.";
-        return;
-      }
-      if (!selectedSubjects.size) {
-        status.textContent = "Select at least one subject.";
-        return;
-      }
+    function filterSections(allRows) {
+      const instNeedle = activeFilters.instructor ? activeFilters.instructor.toLowerCase() : "";
+      const courseNeedle = activeFilters.course ? activeFilters.course.toLowerCase() : "";
+      const locNeedle = activeFilters.location ? activeFilters.location.toLowerCase() : "";
+      const deliverySet = activeFilters.delivery;
 
-      searchButton.disabled = true;
-      warning.textContent = "";
-      status.textContent = `Loading ${selectedTerms.length} semester${selectedTerms.length === 1 ? "" : "s"}...`;
-      resultsBody.replaceChildren();
-      resultsCaption.textContent = "Course results";
-
-      try {
-        const payloads = await mapWithLimit(
-          selectedTerms,
-          SIMULTANEOUS_REQUESTS,
-          (term) => getJson(`${API_ROOT}/semester?term=${encodeURIComponent(term)}`)
-        );
-        const incompleteTerms = payloads
-          .filter((payload) => payload.limitExceeded)
-          .map((payload) => payload.data?.[0]?.termDesc || "an unknown semester");
-        const allCourses = payloads.flatMap((payload) => payload.data || []);
-        const needle = instructorQuery.toLocaleLowerCase();
-        const matchingCourses = allCourses.filter((course) => {
-          const subjectIsSelected = listedSubjects.has(course.subject)
-            ? selectedSubjects.has(course.subject)
-            : includeOtherSubjects;
-          if (!subjectIsSelected) {
+      return allRows.filter((row) => {
+        if (activeFilters.subject && !activeFilters.subject.has(row.subject)) {
+          return false;
+        }
+        if (instNeedle && !row.instructorSearch.includes(instNeedle)) {
+          return false;
+        }
+        if (courseNeedle && !row.courseSearch.includes(courseNeedle)) {
+          return false;
+        }
+        if (locNeedle && !row.locationSearch.includes(locNeedle)) {
+          return false;
+        }
+        if (deliverySet && deliverySet.size) {
+          let matched = false;
+          for (const cat of deliverySet) {
+            if (matchesDeliveryCategory(row, cat)) {
+              matched = true;
+              break;
+            }
+          }
+          if (!matched) {
             return false;
           }
-          if (!needle) {
-            return true;
-          }
-          return (course.faculty || []).some((faculty) =>
-            (faculty.displayName || "").toLocaleLowerCase().includes(needle)
-          );
-        });
-        renderCourses(matchingCourses);
-        status.textContent = `Search complete. ${matchingCourses.length} matching course result${matchingCourses.length === 1 ? "" : "s"} found.`;
-
-        const warnings = [];
-        if (incompleteTerms.length) {
-          warnings.push(
-            `WARNING: At least one SDBOR query returned more than 500 sections for ${incompleteTerms.join(", ")}. Matches beyond the first 500 cannot be counted.`
-          );
         }
-        warning.textContent = warnings.join(" ");
+        return true;
+      });
+    }
+
+    function sortRows(rows) {
+      if (!currentSort.key) {
+        return rows;
+      }
+      const key = currentSort.key;
+      const factor = currentSort.dir === "asc" ? 1 : -1;
+      const copy = rows.slice();
+      copy.sort((a, b) => {
+        if (key === "credits") {
+          return (a.creditsSort - b.creditsSort) * factor;
+        }
+        if (key === "enrollment") {
+          return (a.enrollmentSort - b.enrollmentSort) * factor;
+        }
+        if (key === "time") {
+          return (a.firstBeginMinutes - b.firstBeginMinutes) * factor;
+        }
+        if (key === "term") {
+          return a.termCode.localeCompare(b.termCode) * factor;
+        }
+        const fieldMap = {
+          course: "courseCode",
+          section: "sectionNum",
+          crn: "crn",
+          title: "title",
+          instructor: "instructorText",
+          type: "typeText",
+          method: "methodText",
+          days: "daysText",
+          building: "buildingText",
+          room: "roomText",
+          startDate: "startDates",
+          endDate: "endDates"
+        };
+        const prop = fieldMap[key] || "courseCode";
+        return a[prop].localeCompare(b[prop], "en", { numeric: true }) * factor;
+      });
+      return copy;
+    }
+
+    function updateSortHeaders() {
+      for (const th of resultsTable.querySelectorAll("thead th[data-sort]")) {
+        if (th.dataset.sort === currentSort.key) {
+          th.setAttribute("aria-sort", currentSort.dir === "asc" ? "ascending" : "descending");
+        } else {
+          th.removeAttribute("aria-sort");
+        }
+      }
+    }
+
+    function renderTable() {
+      const sorted = sortRows(lastDisplayedRows);
+      const frag = document.createDocumentFragment();
+
+      for (const row of sorted) {
+        const tr = document.createElement("tr");
+        const cells = [
+          row.termDesc,
+          row.courseCode,
+          row.sectionNum,
+          row.crn,
+          row.title,
+          row.credits,
+          row.instructorText,
+          row.typeText,
+          row.methodText,
+          row.daysText,
+          row.timesText,
+          row.buildingText,
+          row.roomText,
+          row.enrollmentText,
+          row.startDates,
+          row.endDates
+        ];
+        for (const value of cells) {
+          const td = document.createElement("td");
+          td.textContent = value;
+          tr.appendChild(td);
+        }
+        frag.appendChild(tr);
+      }
+
+      resultsBody.replaceChildren(frag);
+      const termList = lastSearchedTermLabels.join(", ");
+      resultsCaption.textContent =
+        `Showing ${sorted.length.toLocaleString()} of ${lastTotalLoadedCount.toLocaleString()} sections` +
+        (termList ? ` (${termList})` : "");
+      resultsSection.classList.remove("hidden");
+      updateSortHeaders();
+    }
+
+    function executeSearchIfReady() {
+      if (!pendingSearch) {
+        return;
+      }
+      const selected = selectedTermCodes();
+      if (!selected.length) {
+        pendingSearch = false;
+        loadProgressBox.classList.add("hidden");
+        statusEl.textContent = "Select at least one semester first.";
+        return;
+      }
+
+      for (const code of selected) {
+        ensureTermLoaded(code);
+      }
+
+      const states = selected.map((code) => ({
+        code,
+        label: termInfoByCode.get(code)?.label || code,
+        state: termLoads.get(code)
+      }));
+
+      if (states.some((item) => !item.state || item.state.status === "loading")) {
+        updatePendingProgressUI();
+        return;
+      }
+
+      pendingSearch = false;
+      loadProgressBox.classList.add("hidden");
+
+      const failed = states.filter((item) => item.state.status === "error");
+      const succeeded = states.filter((item) => item.state.status === "done");
+
+      if (failed.length) {
+        warningEl.textContent =
+          `Could not load: ${failed.map((f) => `${f.label} (${f.state.error})`).join("; ")}.`;
+      } else {
+        warningEl.textContent = "";
+      }
+
+      if (!succeeded.length) {
+        statusEl.textContent = "No semester data could be loaded.";
+        return;
+      }
+
+      const allRows = succeeded.flatMap((item) => item.state.rows);
+      const matching = filterSections(allRows);
+
+      lastDisplayedRows = matching;
+      lastTotalLoadedCount = allRows.length;
+      lastSearchedTermLabels = succeeded.map((item) => item.label);
+      renderTable();
+
+      statusEl.textContent = matching.length
+        ? ""
+        : "No sections matched your current filters.";
+    }
+
+    function checkPendingSearch() {
+      if (pendingSearch) {
+        executeSearchIfReady();
+      }
+    }
+
+    function triggerSearch() {
+      const selected = selectedTermCodes();
+      if (!selected.length) {
+        statusEl.textContent = "Select at least one semester first.";
+        return;
+      }
+      statusEl.textContent = "";
+      warningEl.textContent = "";
+      hasSearched = true;
+      pendingSearch = true;
+      renderWorkflow();
+      executeSearchIfReady();
+    }
+
+    async function loadTerms() {
+      try {
+        const terms = await getJson(`${API_ROOT}/terms`);
+        renderTerms(terms);
       } catch (error) {
-        status.textContent = `Search failed: ${error.message}`;
-      } finally {
-        searchButton.disabled = false;
+        termsStatus.textContent = `Could not load semesters: ${error.message}`;
+        nextStepButton.disabled = true;
+      }
+    }
+
+    // Event wiring
+    nextStepButton.addEventListener("click", () => {
+      const selected = selectedTermCodes();
+      if (!selected.length) {
+        step1Error.textContent = "Select at least one semester to continue.";
+        return;
+      }
+      step1Error.textContent = "";
+      for (const code of selected) {
+        ensureTermLoaded(code);
+      }
+      semestersConfirmed = true;
+      editingSemesters = false;
+      renderWorkflow();
+      if (hasSearched) {
+        triggerSearch();
       }
     });
 
-    document.getElementById("select-all-terms").addEventListener("click", () => {
-      setCheckboxes("term", true);
+    clearTermsButton.addEventListener("click", () => {
+      for (const cb of termCheckboxes.values()) {
+        cb.checked = false;
+      }
+      step1Error.textContent = "";
+      refreshTermUI();
     });
-    document.getElementById("deselect-all-terms").addEventListener("click", () => {
-      setCheckboxes("term", false);
+
+    for (const btn of filterToolbar.querySelectorAll("button[data-add-filter]")) {
+      btn.addEventListener("click", () => {
+        openFilterEditor(btn.dataset.addFilter);
+      });
+    }
+
+    subjectFilterInput.addEventListener("input", rebuildSubjectList);
+
+    for (const btn of filterEditorForm.querySelectorAll("button[data-subject-preset]")) {
+      btn.addEventListener("click", () => {
+        editorError.textContent = "";
+        const preset = btn.dataset.subjectPreset;
+        const group = SUBJECT_PRESETS[preset];
+        if (!group) {
+          return;
+        }
+        const alreadyActive = presetIsActive(preset);
+        for (const code of group) {
+          if (alreadyActive) {
+            draftSubjectSet.delete(code);
+          } else {
+            draftSubjectSet.add(code);
+          }
+        }
+        rebuildSubjectList();
+      });
+    }
+
+    for (const btn of filterEditorForm.querySelectorAll("button[data-subject-action]")) {
+      btn.addEventListener("click", () => {
+        editorError.textContent = "";
+        const action = btn.dataset.subjectAction;
+        if (action === "all") {
+          for (const cb of subjectListEl.querySelectorAll('input[type="checkbox"]')) {
+            cb.checked = true;
+            draftSubjectSet.add(cb.value);
+          }
+        } else if (action === "none") {
+          draftSubjectSet.clear();
+          for (const cb of subjectListEl.querySelectorAll('input[type="checkbox"]')) {
+            cb.checked = false;
+          }
+        }
+        updateSubjectPresetButtons();
+      });
+    }
+
+    for (const btn of filterEditorForm.querySelectorAll("button[data-location-preset]")) {
+      btn.addEventListener("click", () => {
+        editorError.textContent = "";
+        const target = btn.dataset.locationPreset || "";
+        if (locationInput.value.trim().toLowerCase() === target.toLowerCase()) {
+          locationInput.value = "";
+        } else {
+          locationInput.value = target;
+        }
+        updateLocationPresetButtons();
+      });
+    }
+
+    locationInput.addEventListener("input", updateLocationPresetButtons);
+
+    filterEditorForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      if (commitCurrentEditor()) {
+        triggerSearch();
+      }
     });
-    document.getElementById("select-all-subjects").addEventListener("click", () => {
-      setCheckboxes("subject", true);
+
+    editorDoneButton.addEventListener("click", () => {
+      if (commitCurrentEditor() && hasSearched) {
+        triggerSearch();
+      }
     });
-    document.getElementById("deselect-all-subjects").addEventListener("click", () => {
-      setCheckboxes("subject", false);
+
+    editorCancelButton.addEventListener("click", () => {
+      editingFilter = null;
+      editorError.textContent = "";
+      renderWorkflow();
     });
+
+    runSearchButton.addEventListener("click", () => {
+      if (editingFilter && !commitCurrentEditor()) {
+        return;
+      }
+      triggerSearch();
+    });
+
+    showAllButton.addEventListener("click", () => {
+      editingFilter = null;
+      for (const kind of FILTER_ORDER) {
+        activeFilters[kind] = null;
+      }
+      renderWorkflow();
+      triggerSearch();
+    });
+
+    toggleColumnsButton.addEventListener("click", () => {
+      columnsPanel.classList.toggle("hidden");
+    });
+
+    doneColumnsButton.addEventListener("click", () => {
+      columnsPanel.classList.add("hidden");
+    });
+
+    defaultColumnsButton.addEventListener("click", () => {
+      for (const cb of columnFilter.querySelectorAll("input[data-column]")) {
+        cb.checked = DEFAULT_VISIBLE_COLUMNS.has(cb.dataset.column);
+      }
+      updateColumnVisibility();
+    });
+
+    allColumnsButton.addEventListener("click", () => {
+      for (const cb of columnFilter.querySelectorAll("input[data-column]")) {
+        cb.checked = true;
+      }
+      updateColumnVisibility();
+    });
+
     columnFilter.addEventListener("change", updateColumnVisibility);
 
+    for (const th of resultsTable.querySelectorAll("thead th[data-sort]")) {
+      th.addEventListener("click", () => {
+        const key = th.dataset.sort;
+        if (currentSort.key === key) {
+          currentSort.dir = currentSort.dir === "asc" ? "desc" : "asc";
+        } else {
+          currentSort = { key, dir: "asc" };
+        }
+        if (lastDisplayedRows.length) {
+          renderTable();
+        }
+      });
+    }
+
     updateColumnVisibility();
+    renderWorkflow();
     loadTerms();
   </script>
 </body>

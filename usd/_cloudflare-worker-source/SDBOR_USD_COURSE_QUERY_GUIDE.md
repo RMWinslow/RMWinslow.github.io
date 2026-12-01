@@ -97,17 +97,31 @@ Its deployed base URL is:
 https://usd-beacom-catalog-api.rmwinslow.workers.dev
 ```
 
-The browser-facing routes are:
+The browser-facing and agent-callable routes are:
 
 ```text
 GET /api/terms
+GET /api/usd?term=202680&offset=0
 GET /api/semester?term=202680
 GET /api/instructor?term=202680&name=Carr
 ```
 
-- The `terms` query returns a list of semester codes available in the database.
-- The `semester` query tries to grab all the "Beacom" courses. (See below for the heuristic it uses.)
-- And the `instructor` query finds all matches for an instructor name, regardless of subject.
+- `GET /api/terms` returns a list of available six-digit semester codes from
+  Banner.
+- `GET /api/usd?term=<YYYYTT>&offset=<N>` is the preferred route for both the
+  website and automated agents that want the full University of South Dakota
+  schedule without managing Banner cookies. Each call returns up to 500 trimmed
+  USD sections (`txt_campus=U`) along with `totalCount`, dropping Banner's
+  ephemeral session-specific `bannerId` while keeping stable `displayName` and
+  `emailAddress` fields. Fetch `offset=0` to learn `totalCount`, then fetch
+  remaining offsets (`500`, `1000`, ...) in parallel until
+  `offset >= totalCount`, deduplicating by `term` plus `courseReferenceNumber`.
+  Non-browser HTTP clients (`curl`, Python, agents) do not need an `Origin`
+  header; omitting `Origin` is permitted by the Worker.
+- `GET /api/semester` is the older single-call Beacom heuristic (seed subjects,
+  those instructors' other USD sections, and Beacom Hall sections).
+- `GET /api/instructor` finds all matches for an instructor name in a single
+  term, regardless of subject.
 
 `/api/terms` returns Banner's term lookup array. `/api/semester` first queries
 the Beacom seed subjects `ACCT,BADM,BLAW,DSCI,ECON,EMBA,ENTR,FIN,HRM,HSAD,MGMT,MKTG`,

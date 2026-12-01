@@ -21,6 +21,57 @@ https://usd-beacom-catalog-api.rmwinslow.workers.dev
 
 The static frontend is `/usd/beacom-catalog.html` in the site repository.
 
+## Agent Quickstart: Calling the Worker Directly
+
+Automated agents and scripts can call the Worker's JSON endpoints directly
+without managing SDBOR Banner cookies or sessions. No `Origin` header is needed
+for non-browser HTTP clients (`curl`, Python `requests`/`urllib`, Node `fetch`);
+omitting `Origin` passes the Worker's origin check automatically.
+
+Base URL:
+
+```text
+https://usd-beacom-catalog-api.rmwinslow.workers.dev
+```
+
+1. **Discover available six-digit Banner term codes** (`YYYY10` = Spring,
+   `YYYY50` = Summer, `YYYY80` = Fall):
+
+   ```bash
+   curl -s 'https://usd-beacom-catalog-api.rmwinslow.workers.dev/api/terms'
+   ```
+
+2. **Fetch a complete USD semester via paginated 500-row pages** (`/api/usd`):
+   Request `offset=0` first to read `totalCount`, then fetch the remaining
+   offsets (`500`, `1000`, `1500`, ...) in parallel or sequentially until
+   `offset >= totalCount`.
+
+   ```bash
+   curl -s 'https://usd-beacom-catalog-api.rmwinslow.workers.dev/api/usd?term=202680&offset=0'
+   curl -s 'https://usd-beacom-catalog-api.rmwinslow.workers.dev/api/usd?term=202680&offset=500'
+   ```
+
+   - Deduplicate the combined `data` arrays by `term` + `courseReferenceNumber`
+     as a safeguard against live enrollment shifts between pages.
+   - Identify instructors across pages and semesters using
+     `faculty[].emailAddress` (lowercased) with a fallback to
+     `faculty[].displayName` (lowercased). `/api/usd` intentionally omits
+     Banner's `bannerId` because Banner generates a new surrogate ID on every
+     anonymous session.
+   - Each `(term, offset)` page is cached at Cloudflare's edge for 15 minutes
+     and returns trimmed JSON (roughly 340 KiB uncompressed, ~20 KiB gzipped
+     per 500-row page).
+
+3. **Run narrower single-call queries when a full semester is unnecessary:**
+
+   ```bash
+   # Single instructor lookup for one term (no subject filter, up to 500 rows)
+   curl -s 'https://usd-beacom-catalog-api.rmwinslow.workers.dev/api/instructor?term=202680&name=Winslow'
+
+   # Legacy Beacom-only union heuristic for one term (up to 500 rows per sub-query)
+   curl -s 'https://usd-beacom-catalog-api.rmwinslow.workers.dev/api/semester?term=202680'
+   ```
+
 ## API routes
 
 ### `GET /api/terms`
@@ -30,6 +81,22 @@ Returns Banner's available-term lookup array without changing its JSON shape.
 ```text
 GET https://usd-beacom-catalog-api.rmwinslow.workers.dev/api/terms
 ```
+
+### `GET /api/usd?term=202680&offset=0`
+
+Returns a single 500-row page of all University of South Dakota sections
+(`txt_campus=U`) for the given six-digit Banner `term`, starting at row
+`offset` (defaults to `0`, must be an integer between `0` and `50000`).
+
+On a cache miss, the Worker starts an anonymous Banner session, selects the
+term, fetches one 500-row page sorted by `subjectDescription` ascending, and
+trims each section to the fields needed by the catalog frontend (dropping
+session-specific `faculty[].bannerId` while preserving stable `displayName` and
+`emailAddress`). Each `(term, offset)` page is cached for 15 minutes.
+
+Clients fetch `offset=0` first to read `totalCount`, then fetch remaining
+offsets (`500`, `1000`, ...) in parallel and deduplicate defensively by
+`term:courseReferenceNumber`.
 
 ### `GET /api/semester?term=202680`
 
