@@ -1053,10 +1053,19 @@ redirect_from:
     }
 
     function renderTerms(rawTerms) {
-      availableTerms = rawTerms.map((term) => ({
-        code: String(term.code),
-        label: cleanTermDescription(term.description)
-      }));
+      const { code: guessedCurrentCode, ayStart: currentAy } = currentTermGuess();
+      // Some future semesters appear to have erroneous provisional info filled in.
+      // So I limit the viewer to only showing the *next* semester at the latest.
+      const nextTerm = { "10": "50", "50": "80", "80": "10" };
+      const suffix = guessedCurrentCode.slice(4);
+      const year = Number(guessedCurrentCode.slice(0, 4)) + (suffix === "80" ? 1 : 0);
+      const lastCode = String(year) + nextTerm[suffix];
+      availableTerms = rawTerms
+        .filter((term) => String(term.code) <= lastCode)
+        .map((term) => ({
+          code: String(term.code),
+          label: cleanTermDescription(term.description)
+        }));
       termInfoByCode.clear();
       termCheckboxes.clear();
       termMetaEls.clear();
@@ -1076,7 +1085,6 @@ redirect_from:
       const sortedGroups = Array.from(groupsByAy.values()).sort(
         (a, b) => b.ayStart - a.ayStart
       );
-      const { code: guessedCurrentCode, ayStart: currentAy } = currentTermGuess();
       const recentGroups = sortedGroups.filter((group) => group.ayStart >= currentAy - 1);
       const olderGroups = sortedGroups.filter((group) => group.ayStart < currentAy - 1);
 
